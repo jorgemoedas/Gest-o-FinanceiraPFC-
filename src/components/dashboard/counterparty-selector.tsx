@@ -301,6 +301,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
             <input
               ref={inputRef}
               id="counterparty-selector-input"
+              className="counterparty-selector__input"
               type="search"
               role="combobox"
               aria-label={requiredRole === 'CUSTOMER' ? 'Buscar cliente' : 'Buscar fornecedor'}

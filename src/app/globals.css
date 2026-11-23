@@ -759,9 +759,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .counterparty-selector { display: grid; align-content: start; gap: 8px; }
 .counterparty-selector__field { display: grid; gap: 7px; color: #34483b; font-size: 11px; font-weight: 700; }
 .counterparty-selector__combobox { position: relative; display: flex; min-width: 0; min-height: 42px; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid #d9e2d8; border-radius: 8px; color: #718078; background: #fffefa; }
-.counterparty-selector__combobox:focus-within, .counterparty-selector__combobox--open { border-color: var(--leaf); outline: 3px solid rgb(57 117 83 / 12%); }
+.counterparty-selector__combobox:focus-within, .counterparty-selector__combobox--open { border-color: var(--leaf); box-shadow: 0 0 0 3px rgb(57 117 83 / 12%); outline: none; }
+.counterparty-selector__combobox:focus-within:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .counterparty-selector__combobox > svg:first-child { flex: 0 0 auto; color: #89958b; }
 .counterparty-selector__combobox input { min-width: 0; flex: 1 1 auto; height: 38px; padding: 0; border: 0; outline: 0; color: #34483b; background: transparent; font: inherit; font-size: 11px; }
+.counterparty-selector__combobox .counterparty-selector__input:focus, .counterparty-selector__combobox .counterparty-selector__input:focus-visible { border: 0; outline: none; box-shadow: none; }
 .counterparty-selector__combobox input::placeholder { color: #89958b; opacity: 1; }
 .counterparty-selector__selected-label { min-width: 0; overflow: hidden; color: #34483b; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .counterparty-selector__clear { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; padding: 2px; border: 0; color: #76847a; background: transparent; cursor: pointer; }
