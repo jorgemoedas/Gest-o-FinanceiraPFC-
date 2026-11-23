@@ -5,6 +5,7 @@ import {
   isValidCnpj,
   lookupBusinessRegistry,
   normalizeCnpjInput,
+  sanitizeCompanyProfilePayload,
   saveCompanyProfile
 } from './business-registry-client';
 
@@ -82,6 +83,21 @@ describe('business registry client', () => {
 
     await expect(saveCompanyProfile(input)).resolves.toMatchObject({ source: 'Manual' });
     expect(fetchMock).toHaveBeenCalledWith('/api/business-registry/profile', expect.objectContaining({ body: JSON.stringify({ ...input, cnpj: '11378117000120' }) }));
+  });
+
+  it('normalizes optional fields before saving the manual profile', async () => {
+    const input = {
+      cnpj: '11.378.117/0001-20', legalName: '  Razão manual  ', tradeName: '  Fantasia  ',
+      registrationStatus: ' ', companyType: '', size: ' ME ', openingDate: ' 24/11/2009 ',
+      mainActivityCode: '', mainActivityDescription: ' Atividade ', street: ' ', number: '',
+      complement: '', district: ' Centro ', city: ' São Paulo ', state: ' sp ', postalCode: ' 01.001-000 '
+    };
+    expect(sanitizeCompanyProfilePayload(input)).toMatchObject({
+      cnpj: '11378117000120', legalName: 'Razão manual', tradeName: 'Fantasia',
+      registrationStatus: null, companyType: null, size: 'ME', openingDate: '24/11/2009',
+      mainActivityCode: null, mainActivityDescription: 'Atividade', street: null, number: null,
+      complement: null, district: 'Centro', city: 'São Paulo', state: 'SP', postalCode: '01001000'
+    });
   });
 
   it('surfaces a safe API message for a CNPJ not found by ReceitaWS', async () => {

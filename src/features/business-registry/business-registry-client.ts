@@ -88,8 +88,25 @@ export async function getCompanyProfile(): Promise<BusinessRegistryRecord | null
 
 type CompanyProfilePayload = { cnpj: string; legalName: string; [key: string]: string | null | undefined };
 
+const companyProfileOptionalFields = new Set([
+  'tradeName', 'registrationStatus', 'companyType', 'size', 'openingDate',
+  'mainActivityCode', 'mainActivityDescription', 'street', 'number', 'complement',
+  'district', 'city', 'state', 'postalCode'
+]);
+
+export function sanitizeCompanyProfilePayload(input: CompanyProfilePayload): CompanyProfilePayload {
+  const output: CompanyProfilePayload = { ...input, cnpj: normalizeCnpjInput(input.cnpj), legalName: input.legalName.trim() };
+  for (const field of companyProfileOptionalFields) {
+    const value = input[field];
+    if (typeof value !== 'string') continue;
+    const trimmed = field === 'postalCode' ? value.replace(/\D/g, '') : value.trim();
+    output[field] = field === 'state' ? (trimmed ? trimmed.toUpperCase() : null) : (trimmed || null);
+  }
+  return output;
+}
+
 export async function saveCompanyProfile(input: string | CompanyProfilePayload): Promise<BusinessRegistryRecord> {
-  const payload = typeof input === 'string' ? { cnpj: normalizeCnpjInput(input) } : input;
+  const payload = typeof input === 'string' ? { cnpj: normalizeCnpjInput(input) } : sanitizeCompanyProfilePayload(input);
   const cnpj = normalizeCnpjInput(payload.cnpj ?? '');
   if (!CNPJ_PATTERN.test(cnpj)) {
     throw new Error('Informe um CNPJ válido com 14 caracteres.');
