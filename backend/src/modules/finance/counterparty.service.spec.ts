@@ -67,7 +67,7 @@ const transaction = {
   },
   financeTransaction: { count: jest.fn<(...args: unknown[]) => Promise<number>>() },
   financeRecurrence: { count: jest.fn<(...args: unknown[]) => Promise<number>>() },
-  auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>() },
+  auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>(), findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>() },
   company: {
     create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
@@ -153,6 +153,33 @@ describe('CounterpartyService', () => {
       take: 100
     }));
     expect(result).toMatchObject({ page: 2, total: 101, totalPages: 2, items: [customer] });
+  });
+
+  it('mescla consultas ReceitaWS por CNPJ e mantém a situação sem cruzar empresas', async () => {
+    const saved = { ...enrichedCounterparty, role: CounterpartyRole.SUPPLIER };
+    transaction.financeCounterparty.findMany.mockResolvedValue([saved]);
+    transaction.auditLog.findMany.mockResolvedValue([
+      {
+        id: 'lookup-other',
+        createdAt: new Date('2026-12-08T10:00:00.000Z'),
+        metadata: { provider: 'ReceitaWS', cnpj: '22378117000100', legalName: 'Outra empresa', registrationStatus: 'ATIVA' }
+      },
+      {
+        id: 'lookup-saved',
+        createdAt: new Date('2026-12-08T09:00:00.000Z'),
+        metadata: { provider: 'ReceitaWS', cnpj: registryRecord.cnpj, legalName: registryRecord.legalName, registrationStatus: 'ATIVA' }
+      }
+    ]);
+
+    const result = await service.listCnpjAudit(principal);
+
+    expect(setTenantContext).toHaveBeenCalledWith(transaction, principal);
+    expect(transaction.financeCounterparty.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { companyId: principal.companyId, cnpj: { not: null } } }));
+    expect(transaction.auditLog.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { companyId: principal.companyId, action: 'BUSINESS_REGISTRY_CNPJ_LOOKUP' } }));
+    expect(result.items).toEqual([
+      expect.objectContaining({ id: saved.id, cnpj: registryRecord.cnpj, role: CounterpartyRole.SUPPLIER, status: 'ATIVA' }),
+      expect.objectContaining({ id: 'lookup-other', cnpj: '22378117000100', role: null, status: 'ATIVA', origin: 'ReceitaWS' })
+    ]);
   });
 
   it('trata percentual como caractere literal e não retorna toda a lista', async () => {

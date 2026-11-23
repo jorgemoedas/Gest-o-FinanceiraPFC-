@@ -941,9 +941,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .company-account__form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .company-account__form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.cnpj-audit-lookup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-top: 20px; padding: 14px; border: 1px solid #e1e9df; border-radius: 9px; background: #f8fbf6; }
+.cnpj-audit-lookup__button { min-height: 42px; margin: 0; white-space: nowrap; }
+.cnpj-audit-result { display: grid; gap: 14px; margin-top: 14px; padding: 15px; border: 1px solid #d7e5d5; border-radius: 9px; background: #fbfdf9; }
+.cnpj-audit-result__heading { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cnpj-audit-result__heading h3 { margin: 0; color: #2f4538; font-size: 15px; overflow-wrap: anywhere; }
+.cnpj-audit-result__heading > span { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #cfe2cf; border-radius: 99px; color: #3e704c; background: #f0f7ee; font-size: 9px; font-weight: 700; }
+.cnpj-audit-result__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 14px; margin: 0; }
+.cnpj-audit-result__grid div { min-width: 0; padding-top: 8px; border-top: 1px solid #e8eee6; }
+.cnpj-audit-result__grid dt { color: #879188; font-size: 9px; }
+.cnpj-audit-result__grid dd { margin: 4px 0 0; color: #405146; font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
 .cnpj-audit-table-wrap { overflow-x: auto; margin-top: 16px; }
 .cnpj-audit-table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: 11px; }
 .cnpj-audit-table th, .cnpj-audit-table td { padding: 11px 10px; border-bottom: 1px solid #e7ebe4; text-align: left; vertical-align: top; }
 .cnpj-audit-table th { color: #526157; background: #f5f7f1; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
 .cnpj-audit-table td { color: #405146; }
+@media (max-width: 720px) {
+  .cnpj-audit-lookup { grid-template-columns: minmax(0, 1fr); }
+  .cnpj-audit-lookup__button { width: 100%; justify-content: center; }
+  .cnpj-audit-result__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .cnpj-audit-result__heading { display: grid; }
+  .cnpj-audit-result__heading > span { width: fit-content; }
+  .cnpj-audit-result__grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 720px) { .company-account__form-grid { grid-template-columns: 1fr; } }

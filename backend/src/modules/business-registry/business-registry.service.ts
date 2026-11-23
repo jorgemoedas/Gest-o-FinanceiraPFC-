@@ -172,7 +172,7 @@ export class BusinessRegistryService {
     this.pruneExpiredCache(now);
     const cached = this.cache.get(cnpj);
     if (cached && cached.expiresAt > now) {
-      await this.auditLookup(principal, cnpj, 'local_cache_hit');
+      await this.auditLookup(principal, cnpj, 'local_cache_hit', cached.value);
       return cached.value;
     }
     this.cache.delete(cnpj);
@@ -218,7 +218,7 @@ export class BusinessRegistryService {
     }
 
     this.cache.set(cnpj, { expiresAt: Date.now() + CACHE_TTL_MS, value: record });
-    await this.auditLookup(principal, cnpj, 'success');
+    await this.auditLookup(principal, cnpj, 'success', record);
     return record;
   }
 
@@ -231,13 +231,23 @@ export class BusinessRegistryService {
     return new ServiceUnavailableException('Não foi possível alcançar a ReceitaWS neste momento.');
   }
 
-  private async auditLookup(principal: AuthPrincipal, cnpj: string, result: string): Promise<void> {
+  private async auditLookup(principal: AuthPrincipal, cnpj: string, result: string, record?: BusinessRegistryRecord): Promise<void> {
     await this.auditWriter.write({
       actorUserId: principal.userId,
       companyId: principal.companyId,
       action: 'BUSINESS_REGISTRY_CNPJ_LOOKUP',
       entityType: 'BusinessRegistry',
-      metadata: { provider: 'ReceitaWS', cnpjMasked: maskCnpj(cnpj), result }
+      metadata: {
+        provider: 'ReceitaWS',
+        cnpj,
+        cnpjMasked: maskCnpj(cnpj),
+        legalName: record?.legalName ?? null,
+        tradeName: record?.tradeName ?? null,
+        registrationStatus: record?.registrationStatus ?? null,
+        source: record?.source ?? 'ReceitaWS',
+        sourceUpdatedAt: record?.sourceUpdatedAt ?? null,
+        result
+      }
     });
   }
 }

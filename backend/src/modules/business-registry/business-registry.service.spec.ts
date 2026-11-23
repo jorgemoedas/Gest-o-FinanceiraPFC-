@@ -54,6 +54,16 @@ describe('BusinessRegistryService', () => {
     expect(second).toEqual(first);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(audit.write).toHaveBeenCalledTimes(2);
+    expect(audit.write).toHaveBeenLastCalledWith(expect.objectContaining({
+      actorUserId: principal.userId,
+      companyId: principal.companyId,
+      metadata: expect.objectContaining({
+        cnpj: '11378117000120',
+        legalName: 'Empresa Exemplo Ltda.',
+        registrationStatus: 'ATIVA',
+        provider: 'ReceitaWS'
+      })
+    }));
     fetch.mockRestore();
   });
 

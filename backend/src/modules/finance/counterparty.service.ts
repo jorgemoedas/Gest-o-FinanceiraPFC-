@@ -31,6 +31,35 @@ type CounterpartyCreateInput = {
   cnpj?: string | null;
 };
 
+type CnpjAuditItem = { id: string; cnpj: string | null; name: string; legalName: string | null; tradeName: string | null; role: CounterpartyRole | null; date: string | null; origin: string; status: string | null };
+
+function auditMetadata(value: Prisma.JsonValue): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function appendLookupItem(items: CnpjAuditItem[], savedByCnpj: Map<string, CnpjAuditItem>, lookup: { id: string; metadata: Prisma.JsonValue; createdAt: Date }): void {
+  const metadata = auditMetadata(lookup.metadata);
+  const cnpj = typeof metadata.cnpj === 'string' ? metadata.cnpj : null;
+  if (!cnpj) return;
+  const status = typeof metadata.registrationStatus === 'string' ? metadata.registrationStatus : null;
+  const savedItem = savedByCnpj.get(cnpj);
+  if (savedItem) {
+    if (!savedItem.status) savedItem.status = status;
+    return;
+  }
+  items.push({
+    id: lookup.id,
+    cnpj,
+    name: typeof metadata.legalName === 'string' ? metadata.legalName : 'CNPJ consultado',
+    legalName: typeof metadata.legalName === 'string' ? metadata.legalName : null,
+    tradeName: typeof metadata.tradeName === 'string' ? metadata.tradeName : null,
+    role: null,
+    date: lookup.createdAt.toISOString(),
+    origin: 'ReceitaWS',
+    status
+  });
+}
+
 function toRegistryData(record: BusinessRegistryRecord, requestedCnpj: string) {
   const cnpj = normalizeCnpj(record.cnpj);
   if (cnpj !== normalizeCnpj(requestedCnpj) || !isValidCnpj(cnpj) || record.source !== 'ReceitaWS') {
@@ -221,13 +250,15 @@ export class CounterpartyService {
         tx.financeCounterparty.findMany({ where: { companyId: principal.companyId, cnpj: { not: null } }, orderBy: { consultedAt: 'desc' }, select: counterpartySelect }),
         tx.auditLog.findMany({ where: { companyId: principal.companyId, action: 'BUSINESS_REGISTRY_CNPJ_LOOKUP' }, orderBy: { createdAt: 'desc' }, take: 500, select: { id: true, metadata: true, createdAt: true } })
       ]);
-      const items: Array<{ id: string; cnpj: string | null; name: string; legalName: string | null; tradeName: string | null; role: CounterpartyRole | null; date: string | null; origin: string; status: string | null }> = saved.map((item) => ({ id: item.id, cnpj: item.cnpj, name: item.name, legalName: item.legalName, tradeName: item.tradeName, role: item.role, date: item.consultedAt?.toISOString() ?? null, origin: item.source ?? 'Manual', status: null }));
-      const savedCnpjs = new Set(saved.map((item) => item.cnpj));
+      const items: CnpjAuditItem[] = saved.map((item) => ({ id: item.id, cnpj: item.cnpj, name: item.name, legalName: item.legalName, tradeName: item.tradeName, role: item.role, date: item.consultedAt?.toISOString() ?? null, origin: item.source ?? 'Manual', status: null }));
+      const savedByCnpj = new Map(items.flatMap((item) => item.cnpj ? [[item.cnpj, item] as const] : []));
+      const consultedCnpjs = new Set<string>();
       for (const lookup of lookups) {
-        const metadata = lookup.metadata && typeof lookup.metadata === 'object' ? lookup.metadata as Record<string, unknown> : {};
-        const masked = typeof metadata.cnpjMasked === 'string' ? metadata.cnpjMasked : null;
-        if (!masked || [...savedCnpjs].some((cnpj) => cnpj && masked === `${cnpj.slice(0, 2)}**********${cnpj.slice(-2)}`)) continue;
-        items.push({ id: lookup.id, cnpj: masked, name: 'CNPJ consultado', legalName: null, tradeName: null, role: null, date: lookup.createdAt.toISOString(), origin: 'ReceitaWS', status: typeof metadata.result === 'string' ? metadata.result : null });
+        const metadata = auditMetadata(lookup.metadata);
+        const cnpj = typeof metadata.cnpj === 'string' ? metadata.cnpj : null;
+        if (!cnpj || consultedCnpjs.has(cnpj)) continue;
+        consultedCnpjs.add(cnpj);
+        appendLookupItem(items, savedByCnpj, lookup);
       }
       return { items };
     });
