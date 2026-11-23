@@ -361,6 +361,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dashboard-logout:disabled, .dashboard-refresh:disabled { cursor: wait; opacity: .6; }
 .dashboard-content { width: min(100% - 48px, 1320px); margin: 0 auto; padding: clamp(34px, 5vw, 62px) 0 28px; }
 .dashboard-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 29px; }
+.dashboard-welcome { max-width: min(100%, 720px); margin: 0 0 14px; color: #718077; font-size: 12px; line-height: 1.5; }
+.dashboard-welcome strong { display: inline-block; max-width: min(58vw, 390px); overflow: hidden; color: var(--leaf); font-weight: 760; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
 .dashboard-eyebrow, .dashboard-panel__kicker { margin: 0 0 11px; color: var(--leaf); font-size: 9px; font-weight: 780; letter-spacing: .17em; }
 .dashboard-hero h1 { max-width: 720px; margin: 0; color: #20372b; font-family: Georgia, "Times New Roman", serif; font-size: clamp(35px, 4.7vw, 55px); font-weight: 400; letter-spacing: -.045em; line-height: 1.05; }
 .dashboard-lead { max-width: 630px; margin: 14px 0 0; color: #68746c; font-size: 13px; line-height: 1.7; }

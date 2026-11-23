@@ -23,6 +23,8 @@ import { DashboardSidebar } from './dashboard-sidebar';
 import { CounterpartyDirectoryPanel } from './counterparty-directory-panel';
 import { CompanyAccountPanel } from './company-account-panel';
 import { CnpjAuditPanel } from './cnpj-audit-panel';
+import { resolveCompanyName } from './company-name';
+import type { BusinessRegistryRecord } from '@/features/business-registry/types';
 import { useRouter } from 'next/navigation';
 
 const periods = [3, 6, 12] as const;
@@ -45,6 +47,7 @@ export function FinanceDashboard() {
   const [activeSection, setActiveSection] = useState('visao-geral');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [companyProfile, setCompanyProfile] = useState<BusinessRegistryRecord | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('gft-sidebar-collapsed');
@@ -130,6 +133,8 @@ export function FinanceDashboard() {
   }
 
   const comparison = report?.comparison;
+  const companyName = resolveCompanyName(companyProfile, user);
+  const handleCompanyProfileChange = useCallback((profile: BusinessRegistryRecord | null) => setCompanyProfile(profile), []);
 
   return (
     <main className="dashboard-page">
@@ -157,7 +162,7 @@ export function FinanceDashboard() {
             <div className="dashboard-header__right">
               <div className="dashboard-header__user-info">
                 {user ? <span className="dashboard-user" title={user.email}>{user.email}</span> : null}
-                {user ? <span className="dashboard-company-top">Empresa {user.companyId} · perfil {user.role}</span> : null}
+                {user ? <span className="dashboard-company-top">Empresa {companyName ?? 'Empresa sem cadastro'} · perfil {user.role}</span> : null}
               </div>
               <button className="dashboard-logout" type="button" onClick={handleLogout} disabled={signingOut}>
                 {signingOut ? <LoaderCircle className="spinner" size={16} /> : <LogOut size={16} />} Sair
@@ -168,6 +173,7 @@ export function FinanceDashboard() {
           <div className="dashboard-content">
             <section className="dashboard-hero" id="visao-geral">
               <div>
+                <p className="dashboard-welcome">{companyName ? <>Bem-vindo, <strong>{companyName}</strong>, ao seu GFT Inteligente</> : 'Bem-vindo ao seu GFT Inteligente'}</p>
                 <p className="dashboard-eyebrow">VISÃO DO NEGÓCIO</p>
                 <h1>Seu financeiro, em perspectiva.</h1>
                 <p className="dashboard-lead">Acompanhe o que entrou, o que saiu e os lançamentos registrados pela sua empresa.</p>
@@ -249,7 +255,7 @@ export function FinanceDashboard() {
                 <TaxEstimatorPanel />
                 <RecurrencePanel onChangedAction={refreshFinanceData} />
                 <FiscalCalendarPanel />
-                {user ? <CompanyAccountPanel user={user} /> : null}
+                {user ? <CompanyAccountPanel user={user} onProfileChange={handleCompanyProfileChange} /> : null}
                 <PrivacyPanel />
               </>
             ) : null}

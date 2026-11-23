@@ -17,14 +17,17 @@ import { TransactionAttachments } from '@/components/dashboard/transaction-attac
 import { AnalyticsPanel } from '@/components/dashboard/analytics-panel';
 import { FiscalCalendarPanel } from '@/components/dashboard/fiscal-calendar-panel';
 import { PrivacyPanel } from '@/components/dashboard/privacy-panel';
+import { getCompanyProfile, saveCompanyProfile } from '@/features/business-registry/business-registry-client';
 import type { FinanceTransaction } from '@/features/finance/types';
 
 vi.mock('next/link', () => ({
   default: ({ children, ...props }: { children: React.ReactNode; [key: string]: unknown }) => <a {...props}>{children}</a>
 }));
 
+const navigationMocks = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() })
+  useRouter: () => navigationMocks
 }));
 
 vi.mock('@/features/auth/auth-client', () => ({
@@ -191,6 +194,8 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
   it('audita Dashboard, histórico, edição em lote e anulação/reembolso', async () => {
     const dashboard = render(<FinanceDashboard />);
     await screen.findByText('Histórico financeiro');
+    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-welcome')).toHaveTextContent('Bem-vindo ao seu GFT Inteligente'));
+    expect(dashboard.container.querySelector('.dashboard-company-top')).toHaveTextContent('Empresa sem cadastro · perfil OWNER');
     await audit(dashboard.container);
     dashboard.unmount();
 
@@ -214,6 +219,28 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
     const reopenButton = dashboard.container.querySelector('.dashboard-sidebar-toggle');
     expect(reopenButton).toHaveAttribute('aria-label', 'Abrir menu lateral');
     expect(reopenButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('exibe o nome fantasia e atualiza a saudação após salvar o cadastro', async () => {
+    const profile = {
+      cnpj: '12345678000195', legalName: 'Razão Social Exemplo', tradeName: 'Nome Fantasia Exemplo', registrationStatus: 'ATIVA', companyType: 'Matriz', size: 'Pequena empresa', openingDate: '2020-01-01',
+      mainActivity: { code: '6201-5/01', description: 'Desenvolvimento de programas' },
+      address: { street: 'Rua Exemplo', number: '10', complement: null, district: 'Centro', city: 'São Paulo', state: 'SP', postalCode: '01001000' },
+      source: 'Manual' as const, sourceUpdatedAt: '2026-12-09T10:00:00.000Z'
+    };
+    const savedProfile = { ...profile, tradeName: 'Novo Nome Fantasia' };
+    vi.mocked(getCompanyProfile).mockResolvedValueOnce(profile);
+    vi.mocked(saveCompanyProfile).mockResolvedValueOnce(savedProfile);
+    const dashboard = render(<FinanceDashboard />);
+
+    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-welcome')).toHaveTextContent('Bem-vindo, Nome Fantasia Exemplo, ao seu GFT Inteligente'));
+    expect(screen.getByText('Empresa Nome Fantasia Exemplo · perfil OWNER')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Editar dados da empresa' }));
+    await userEvent.setup().clear(screen.getByLabelText('Nome fantasia'));
+    await userEvent.setup().type(screen.getByLabelText('Nome fantasia'), 'Novo Nome Fantasia');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Salvar dados da empresa' }));
+    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-welcome')).toHaveTextContent('Bem-vindo, Novo Nome Fantasia, ao seu GFT Inteligente'));
+    expect(screen.getByText('Empresa Novo Nome Fantasia · perfil OWNER')).toBeInTheDocument();
   });
 
   it('audita seletor de clientes e fornecedores e fecha o painel por Escape', async () => {
