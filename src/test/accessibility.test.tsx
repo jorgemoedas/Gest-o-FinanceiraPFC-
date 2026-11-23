@@ -208,10 +208,10 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
   it('mostra o logo e o botão de reabertura quando a barra lateral está recolhida', async () => {
     window.localStorage.setItem('gft-sidebar-collapsed', 'true');
     const dashboard = render(<FinanceDashboard />);
-    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-header__sidebar-brand')).toBeInTheDocument());
-    const headerBrand = dashboard.container.querySelector('.dashboard-header__sidebar-brand');
+    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-header__brand')).toBeInTheDocument());
+    const headerBrand = dashboard.container.querySelector('.dashboard-header__brand');
     expect(headerBrand).toHaveTextContent('GFT Inteligente');
-    const reopenButton = headerBrand?.querySelector('.dashboard-sidebar__reopen');
+    const reopenButton = dashboard.container.querySelector('.dashboard-sidebar-toggle');
     expect(reopenButton).toHaveAttribute('aria-label', 'Abrir menu lateral');
     expect(reopenButton).toHaveAttribute('aria-expanded', 'false');
   });
