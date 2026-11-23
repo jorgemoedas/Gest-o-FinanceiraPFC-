@@ -4,6 +4,7 @@ import {
   BarChart3,
   Building2,
   Calculator,
+  ClipboardCheck,
   CalendarDays,
   LayoutDashboard,
   Lightbulb,
@@ -40,6 +41,7 @@ const groups: SidebarGroup[] = [
     label: 'GESTÃO',
     items: [
       { id: 'clientes-fornecedores', label: 'Clientes e Fornecedores', icon: UsersRound },
+      { id: 'auditoria-cnpjs', label: 'Auditoria de CNPJs', icon: ClipboardCheck },
       { id: 'analises', label: 'Análises financeiras', icon: BarChart3 }
     ]
   },

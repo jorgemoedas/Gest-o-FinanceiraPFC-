@@ -28,7 +28,7 @@ export class BusinessRegistryController {
   @Roles(CompanyRole.OWNER, CompanyRole.ADMIN)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   saveProfile(@Body() input: SaveCompanyProfileDto, @CurrentUser() principal: AuthPrincipal) {
-    return this.profiles.saveForCompany(input.cnpj, principal);
+    return this.profiles.saveForCompany(input, principal);
   }
 
   @Get('cnpj/:cnpj')

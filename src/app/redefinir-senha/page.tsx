@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, KeyRound, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, LoaderCircle } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { AuthShell } from '@/components/auth/auth-shell';
@@ -17,6 +17,8 @@ function RedefinirSenhaForm() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showRepeatPassword, setShowRepeatPassword] = useState(false);
 
   useEffect(() => {
     if (!success) return;
@@ -67,14 +69,16 @@ function RedefinirSenhaForm() {
               <label className="field-label" htmlFor="new-password">Nova senha</label>
               <div className={`input-wrap${error ? ' input-wrap--error' : ''}`}>
                 <KeyRound className="input-icon" size={18} aria-hidden="true" />
-                <input id="new-password" type="password" autoComplete="new-password" maxLength={72} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+                <input id="new-password" type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={72} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
+                <button className="password-toggle" type="button" onClick={() => setShowNewPassword((visible) => !visible)} aria-label={showNewPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'} aria-pressed={showNewPassword}>{showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
             </div>
             <div className="field-group">
               <label className="field-label" htmlFor="repeat-password">Repita a nova senha</label>
               <div className="input-wrap">
                 <KeyRound className="input-icon" size={18} aria-hidden="true" />
-                <input id="repeat-password" type="password" autoComplete="new-password" maxLength={72} value={repeatPassword} onChange={(event) => setRepeatPassword(event.target.value)} required />
+                <input id="repeat-password" type={showRepeatPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={72} value={repeatPassword} onChange={(event) => setRepeatPassword(event.target.value)} required />
+                <button className="password-toggle" type="button" onClick={() => setShowRepeatPassword((visible) => !visible)} aria-label={showRepeatPassword ? 'Ocultar confirmação da senha' : 'Mostrar confirmação da senha'} aria-pressed={showRepeatPassword}>{showRepeatPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
               </div>
             </div>
             <button className="primary-button" type="submit" disabled={loading}>

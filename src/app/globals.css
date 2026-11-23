@@ -881,3 +881,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .company-account__details div { grid-template-columns: minmax(80px, .45fr) minmax(0, 1fr); gap: 8px; }
   .company-account__form-actions { align-items: stretch; }
 }
+.company-account__form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.company-account__form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.cnpj-audit-table-wrap { overflow-x: auto; margin-top: 16px; }
+.cnpj-audit-table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: 11px; }
+.cnpj-audit-table th, .cnpj-audit-table td { padding: 11px 10px; border-bottom: 1px solid #e7ebe4; text-align: left; vertical-align: top; }
+.cnpj-audit-table th { color: #526157; background: #f5f7f1; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.cnpj-audit-table td { color: #405146; }
+@media (max-width: 720px) { .company-account__form-grid { grid-template-columns: 1fr; } }

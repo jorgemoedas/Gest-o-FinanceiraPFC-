@@ -167,4 +167,23 @@ export class CounterpartyService {
       throw error;
     }
   }
+  async listCnpjAudit(principal: AuthPrincipal) {
+    return this.prisma.$transaction(async (tx) => {
+      await setTenantContext(tx, principal);
+      const [saved, lookups] = await Promise.all([
+        tx.financeCounterparty.findMany({ where: { companyId: principal.companyId, cnpj: { not: null } }, orderBy: { consultedAt: 'desc' }, select: counterpartySelect }),
+        tx.auditLog.findMany({ where: { companyId: principal.companyId, action: 'BUSINESS_REGISTRY_CNPJ_LOOKUP' }, orderBy: { createdAt: 'desc' }, take: 500, select: { id: true, metadata: true, createdAt: true } })
+      ]);
+      const items: Array<{ id: string; cnpj: string | null; name: string; legalName: string | null; tradeName: string | null; role: CounterpartyRole | null; date: string | null; origin: string; status: string | null }> = saved.map((item) => ({ id: item.id, cnpj: item.cnpj, name: item.name, legalName: item.legalName, tradeName: item.tradeName, role: item.role, date: item.consultedAt?.toISOString() ?? null, origin: item.source ?? 'Manual', status: null }));
+      const savedCnpjs = new Set(saved.map((item) => item.cnpj));
+      for (const lookup of lookups) {
+        const metadata = lookup.metadata && typeof lookup.metadata === 'object' ? lookup.metadata as Record<string, unknown> : {};
+        const masked = typeof metadata.cnpjMasked === 'string' ? metadata.cnpjMasked : null;
+        if (!masked || [...savedCnpjs].some((cnpj) => cnpj && masked === `${cnpj.slice(0, 2)}**********${cnpj.slice(-2)}`)) continue;
+        items.push({ id: lookup.id, cnpj: masked, name: 'CNPJ consultado', legalName: null, tradeName: null, role: null, date: lookup.createdAt.toISOString(), origin: 'ReceitaWS', status: typeof metadata.result === 'string' ? metadata.result : null });
+      }
+      return { items };
+    });
+  }
+
 }

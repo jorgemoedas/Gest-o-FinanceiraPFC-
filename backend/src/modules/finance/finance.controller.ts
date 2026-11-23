@@ -75,6 +75,11 @@ export class FinanceController {
     private readonly support: FinanceControllerSupport
   ) {}
 
+  @Get('cnpj-audit')
+  listCnpjAudit(@CurrentUser() principal: AuthPrincipal) {
+    return this.support.counterparties.listCnpjAudit(principal);
+  }
+
   @Get('counterparties')
   listCounterparties(@CurrentUser() principal: AuthPrincipal, @Query() query: CounterpartyListQueryDto) {
     return this.support.counterparties.list(principal, query);

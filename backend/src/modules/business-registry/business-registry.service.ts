@@ -60,7 +60,7 @@ export interface BusinessRegistryRecord {
     state: string | null;
     postalCode: string | null;
   };
-  source: 'ReceitaWS';
+  source: string;
   sourceUpdatedAt: string;
   stale?: true;
   availabilityNotice?: string;

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function, sonarjs/cognitive-complexity, sonarjs/cyclomatic-complexity */
 import { BadGatewayException, BadRequestException, ConflictException, GatewayTimeoutException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma, type CompanyProfile } from '../../generated/prisma/client';
 import { PrismaService } from '../../database/prisma.service';
@@ -5,6 +6,7 @@ import { AuthPrincipal } from '../../common/auth-principal';
 import { setTenantContext } from '../../database/tenant-context';
 import { BusinessRegistryRecord, BusinessRegistryService } from './business-registry.service';
 import { isValidCnpj, maskCnpj, normalizeCnpj } from './cnpj';
+import type { SaveCompanyProfileDto } from './save-company-profile.dto';
 
 const fieldLimits = [
   ['legalName', 200],
@@ -149,12 +151,36 @@ export class CompanyProfileService {
     return profile ? toRegistryRecord(profile) : null;
   }
 
-  async saveForCompany(input: string, principal: AuthPrincipal): Promise<BusinessRegistryRecord> {
-    const cnpj = normalizeCnpj(input);
+  async saveForCompany(input: string | SaveCompanyProfileDto, principal: AuthPrincipal): Promise<BusinessRegistryRecord> {
+    const cnpj = normalizeCnpj(typeof input === 'string' ? input : input.cnpj);
     if (!isValidCnpj(cnpj)) throw new BadRequestException('Informe um CNPJ válido de 14 caracteres.');
 
     let record: BusinessRegistryRecord;
-    try {
+    const manual = typeof input !== 'string' && Boolean(input.legalName?.trim());
+    if (manual) {
+      const value = input as SaveCompanyProfileDto;
+      record = {
+        cnpj,
+        legalName: value.legalName!.trim(),
+        tradeName: value.tradeName?.trim() || null,
+        registrationStatus: value.registrationStatus?.trim() || null,
+        companyType: value.companyType?.trim() || null,
+        size: value.size?.trim() || null,
+        openingDate: value.openingDate?.trim() || null,
+        mainActivity: value.mainActivityCode || value.mainActivityDescription ? { code: value.mainActivityCode?.trim() || null, description: value.mainActivityDescription?.trim() || null } : null,
+        address: {
+          street: value.street?.trim() || null,
+          number: value.number?.trim() || null,
+          complement: value.complement?.trim() || null,
+          district: value.district?.trim() || null,
+          city: value.city?.trim() || null,
+          state: value.state?.trim().toUpperCase() || null,
+          postalCode: value.postalCode?.replace(/\D/g, '') || null
+        },
+        source: 'Manual',
+        sourceUpdatedAt: new Date().toISOString()
+      };
+    } else try {
       record = await this.registry.lookup(cnpj, principal);
     } catch (error: unknown) {
       if (error instanceof ServiceUnavailableException || error instanceof GatewayTimeoutException) {

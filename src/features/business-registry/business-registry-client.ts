@@ -60,8 +60,11 @@ export async function getCompanyProfile(): Promise<BusinessRegistryRecord | null
   return readRecord(response, true);
 }
 
-export async function saveCompanyProfile(input: string): Promise<BusinessRegistryRecord> {
-  const cnpj = normalizeCnpjInput(input);
+type CompanyProfilePayload = { cnpj: string; legalName?: string | null; [key: string]: string | null | undefined };
+
+export async function saveCompanyProfile(input: string | CompanyProfilePayload): Promise<BusinessRegistryRecord> {
+  const payload = typeof input === 'string' ? { cnpj: normalizeCnpjInput(input) } : input;
+  const cnpj = normalizeCnpjInput(payload.cnpj ?? '');
   if (!CNPJ_PATTERN.test(cnpj)) {
     throw new Error('Informe um CNPJ válido com 14 caracteres.');
   }
@@ -73,7 +76,7 @@ export async function saveCompanyProfile(input: string): Promise<BusinessRegistr
       cache: 'no-store',
       credentials: 'same-origin',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cnpj })
+      body: JSON.stringify({ ...payload, cnpj })
     });
   } catch {
     return requestError();

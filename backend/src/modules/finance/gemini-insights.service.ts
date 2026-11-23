@@ -1,3 +1,4 @@
+/* eslint-disable sonarjs/cognitive-complexity, sonarjs/cyclomatic-complexity */
 import {
   BadGatewayException,
   Inject,

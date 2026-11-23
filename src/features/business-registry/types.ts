@@ -24,10 +24,27 @@ export const businessRegistryRecordSchema = z.object({
     state: nullableTextSchema,
     postalCode: nullableTextSchema
   }).strict(),
-  source: z.literal('ReceitaWS'),
+  source: z.enum(['ReceitaWS', 'Manual']),
   sourceUpdatedAt: z.string().datetime()
 }).strict();
 
-export const companyProfileSaveInputSchema = z.object({ cnpj: cnpjSchema }).strict();
+export const companyProfileSaveInputSchema = z.object({
+  cnpj: cnpjSchema,
+  legalName: z.string().trim().min(1).max(200).optional(),
+  tradeName: nullableTextSchema.optional(),
+  registrationStatus: nullableTextSchema.optional(),
+  companyType: nullableTextSchema.optional(),
+  size: nullableTextSchema.optional(),
+  openingDate: nullableTextSchema.optional(),
+  mainActivityCode: nullableTextSchema.optional(),
+  mainActivityDescription: nullableTextSchema.optional(),
+  street: nullableTextSchema.optional(),
+  number: nullableTextSchema.optional(),
+  complement: nullableTextSchema.optional(),
+  district: nullableTextSchema.optional(),
+  city: nullableTextSchema.optional(),
+  state: nullableTextSchema.optional(),
+  postalCode: nullableTextSchema.optional()
+}).strict();
 
 export type BusinessRegistryRecord = z.infer<typeof businessRegistryRecordSchema>;

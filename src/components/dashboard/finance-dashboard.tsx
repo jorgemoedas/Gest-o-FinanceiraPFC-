@@ -22,10 +22,11 @@ import { RecurrencePanel } from './recurrence-panel';
 import { DashboardSidebar } from './dashboard-sidebar';
 import { CounterpartyDirectoryPanel } from './counterparty-directory-panel';
 import { CompanyAccountPanel } from './company-account-panel';
+import { CnpjAuditPanel } from './cnpj-audit-panel';
 import { useRouter } from 'next/navigation';
 
 const periods = [3, 6, 12] as const;
-const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'clientes-fornecedores', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
+const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'clientes-fornecedores', 'auditoria-cnpjs', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
 
 function isExpiredSession(reason: unknown): boolean {
   return reason instanceof Error && reason.message.toLowerCase().includes('sessão expirou');
@@ -220,6 +221,7 @@ export function FinanceDashboard() {
 
                 <TransactionHistory refreshKey={refreshKey} canEdit={user?.role !== 'READ_ONLY'} onMutatedAction={refreshFinanceData} />
                 <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
+                <CnpjAuditPanel />
 
                 {user ? <CompanyAccountPanel user={user} /> : null}
 
