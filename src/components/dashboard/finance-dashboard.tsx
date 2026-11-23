@@ -44,6 +44,20 @@ export function FinanceDashboard() {
   const [signingOut, setSigningOut] = useState(false);
   const [activeSection, setActiveSection] = useState('visao-geral');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('gft-sidebar-collapsed');
+    if (saved === 'true') setSidebarCollapsed(true);
+  }, []);
+
+  function toggleSidebarCollapsed() {
+    setSidebarCollapsed((collapsed) => {
+      const next = !collapsed;
+      window.localStorage.setItem('gft-sidebar-collapsed', String(next));
+      return next;
+    });
+  }
 
   useEffect(() => {
     let active = true;
@@ -119,13 +133,15 @@ export function FinanceDashboard() {
 
   return (
     <main className="dashboard-page">
-      <div className="dashboard-app-layout">
+      <div className={`dashboard-app-layout${sidebarCollapsed ? ' dashboard-app-layout--sidebar-collapsed' : ''}`}>
         <DashboardSidebar
           activeSection={activeSection}
           isOpen={sidebarOpen}
+          isCollapsed={sidebarCollapsed}
           showTransactionForm={user?.role !== 'READ_ONLY'}
           onNavigate={(sectionId) => { setActiveSection(sectionId); setSidebarOpen(false); }}
           onClose={() => setSidebarOpen(false)}
+          onToggleCollapsed={toggleSidebarCollapsed}
         />
         <div className="dashboard-app-main">
           <header className="dashboard-header">

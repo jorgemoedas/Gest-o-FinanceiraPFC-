@@ -1,14 +1,19 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Building2,
   Calculator,
-  ClipboardCheck,
   CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  ClipboardCheck,
   LayoutDashboard,
   Lightbulb,
   List,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Repeat,
   ShieldCheck,
@@ -18,43 +23,43 @@ import {
 } from 'lucide-react';
 
 type SidebarItem = { id: string; label: string; icon: LucideIcon };
-type SidebarGroup = { label: string; items: SidebarItem[] };
+type SidebarGroup = { id: string; label: string; items: SidebarItem[] };
 type Props = {
   activeSection: string;
   isOpen: boolean;
+  isCollapsed: boolean;
   showTransactionForm: boolean;
   onNavigate: (sectionId: string) => void;
   onClose: () => void;
+  onToggleCollapsed: () => void;
 };
 
 const groups: SidebarGroup[] = [
   {
-    label: 'PAINEL',
+    id: 'financeiro',
+    label: 'FINANCEIRO',
     items: [
       { id: 'visao-geral', label: 'Visão geral', icon: LayoutDashboard },
       { id: 'movimentacoes', label: 'Movimentações', icon: List },
       { id: 'novo-lancamento', label: 'Novo lançamento', icon: Plus },
-      { id: 'insights', label: 'Insights', icon: Lightbulb }
-    ]
-  },
-  {
-    label: 'GESTÃO',
-    items: [
+      { id: 'insights', label: 'Insights', icon: Lightbulb },
       { id: 'clientes-fornecedores', label: 'Clientes e Fornecedores', icon: UsersRound },
-      { id: 'auditoria-cnpjs', label: 'Auditoria de CNPJs', icon: ClipboardCheck },
       { id: 'analises', label: 'Análises financeiras', icon: BarChart3 }
     ]
   },
   {
-    label: 'PLANEJAMENTO',
+    id: 'fiscal-auditoria',
+    label: 'FISCAL E AUDITORIA',
     items: [
+      { id: 'auditoria-cnpjs', label: 'Auditoria de CNPJs', icon: ClipboardCheck },
       { id: 'estimativa-tributaria', label: 'Estimativa tributária', icon: Calculator },
       { id: 'recorrencias', label: 'Recorrências', icon: Repeat },
       { id: 'calendario-fiscal', label: 'Calendário fiscal', icon: CalendarDays }
     ]
   },
   {
-    label: 'CONTA',
+    id: 'empresa-conta',
+    label: 'EMPRESA E CONTA',
     items: [
       { id: 'conta-empresa', label: 'Conta da empresa', icon: Building2 },
       { id: 'privacidade-conta', label: 'Privacidade e conta', icon: ShieldCheck }
@@ -62,33 +67,47 @@ const groups: SidebarGroup[] = [
   }
 ];
 
-export function DashboardSidebar({ activeSection, isOpen, showTransactionForm, onNavigate, onClose }: Props) {
+export function DashboardSidebar({ activeSection, isOpen, isCollapsed, showTransactionForm, onNavigate, onClose, onToggleCollapsed }: Props) {
+  const visibleGroups = useMemo(() => groups.map((group) => ({ ...group, items: group.items.filter((item) => showTransactionForm || item.id !== 'novo-lancamento') })).filter((group) => group.items.length > 0), [showTransactionForm]);
+  const activeGroup = visibleGroups.find((group) => group.items.some((item) => item.id === activeSection))?.id ?? visibleGroups[0]?.id ?? '';
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((group) => [group.id, true])));
+
+  useEffect(() => {
+    if (activeGroup) setExpandedGroups((current) => ({ ...current, [activeGroup]: true }));
+  }, [activeGroup]);
+
+  function toggleGroup(groupId: string) {
+    setExpandedGroups((current) => ({ ...current, [groupId]: !current[groupId] }));
+  }
+
   return (
     <>
       {isOpen ? <button className="dashboard-sidebar__scrim" type="button" onClick={onClose} aria-label="Fechar menu de navegação" /> : null}
-      <aside id="dashboard-sidebar" className={`dashboard-sidebar${isOpen ? ' dashboard-sidebar--open' : ''}`} aria-label="Navegação principal">
+      <aside id="dashboard-sidebar" className={`dashboard-sidebar${isOpen ? ' dashboard-sidebar--open' : ''}${isCollapsed ? ' dashboard-sidebar--collapsed' : ''}`} aria-label="Navegação principal">
         <div className="dashboard-sidebar__brand">
           <span className="dashboard-sidebar__brand-mark" aria-hidden="true"><Wallet size={20} /></span>
-          <span><strong>GFT Inteligente</strong><small>Gestão financeira</small></span>
+          <span className="dashboard-sidebar__brand-copy"><strong>GFT Inteligente</strong><small>Gestão financeira</small></span>
+          <button className="dashboard-sidebar__collapse" type="button" onClick={onToggleCollapsed} aria-expanded={!isCollapsed} aria-label={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'} title={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}>
+            {isCollapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+          </button>
         </div>
         <nav className="dashboard-sidebar__nav" aria-label="Seções do painel">
-          {groups.map((group) => {
-            const items = group.items.filter((item) => showTransactionForm || item.id !== 'novo-lancamento');
+          {visibleGroups.map((group) => {
+            const expanded = isCollapsed || expandedGroups[group.id];
             return (
-              <div className="dashboard-sidebar__group" key={group.label}>
-                <p className="dashboard-sidebar__group-label">{group.label}</p>
-                {items.map(({ id, label, icon: Icon }) => (
-                  <a
-                    className={`dashboard-sidebar__link${activeSection === id ? ' dashboard-sidebar__link--active' : ''}`}
-                    href={`#${id}`}
-                    key={id}
-                    aria-current={activeSection === id ? 'location' : undefined}
-                    onClick={() => onNavigate(id)}
-                  >
-                    <Icon size={17} aria-hidden="true" />
-                    <span>{label}</span>
-                  </a>
-                ))}
+              <div className={`dashboard-sidebar__group${expanded ? ' dashboard-sidebar__group--expanded' : ''}`} key={group.id}>
+                <button className="dashboard-sidebar__group-toggle" type="button" onClick={() => toggleGroup(group.id)} aria-expanded={expanded} aria-controls={`dashboard-sidebar-group-${group.id}`}>
+                  {expanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+                  <span>{group.label}</span>
+                </button>
+                <div id={`dashboard-sidebar-group-${group.id}`} className="dashboard-sidebar__group-items">
+                  {group.items.map(({ id, label, icon: Icon }) => (
+                    <a className={`dashboard-sidebar__link${activeSection === id ? ' dashboard-sidebar__link--active' : ''}`} href={`#${id}`} key={id} aria-current={activeSection === id ? 'location' : undefined} title={isCollapsed ? label : undefined} onClick={() => onNavigate(id)}>
+                      <Icon size={17} aria-hidden="true" />
+                      <span>{label}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             );
           })}
