@@ -9,7 +9,6 @@ import { formatCurrency, formatDate, transactionStatusLabels } from '@/features/
 import type { FinanceDashboard } from '@/features/finance/types';
 import type { TransactionInput } from '@/features/finance/validation';
 import { CashFlowChart, ExpenseCategoryChart } from './dashboard-charts';
-import { BusinessRegistryPanel } from './business-registry-panel';
 import { InsightsPanel } from './insights-panel';
 import { MetricCard } from './metric-card';
 import { TransactionForm } from './transaction-form';
@@ -26,7 +25,7 @@ import { CompanyAccountPanel } from './company-account-panel';
 import { useRouter } from 'next/navigation';
 
 const periods = [3, 6, 12] as const;
-const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'cadastro-empresarial', 'clientes-fornecedores', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
+const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'clientes-fornecedores', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
 
 function isExpiredSession(reason: unknown): boolean {
   return reason instanceof Error && reason.message.toLowerCase().includes('sessão expirou');
@@ -220,9 +219,6 @@ export function FinanceDashboard() {
                 </section>
 
                 <TransactionHistory refreshKey={refreshKey} canEdit={user?.role !== 'READ_ONLY'} onMutatedAction={refreshFinanceData} />
-
-                <BusinessRegistryPanel canManageProfile={user?.role === 'OWNER' || user?.role === 'ADMIN'} />
-
                 <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
 
                 {user ? <CompanyAccountPanel user={user} /> : null}

@@ -39,7 +39,6 @@ const groups: SidebarGroup[] = [
   {
     label: 'GESTÃO',
     items: [
-      { id: 'cadastro-empresarial', label: 'Cadastro empresarial', icon: Building2 },
       { id: 'clientes-fornecedores', label: 'Clientes e Fornecedores', icon: UsersRound },
       { id: 'analises', label: 'Análises financeiras', icon: BarChart3 }
     ]

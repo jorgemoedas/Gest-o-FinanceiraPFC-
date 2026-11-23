@@ -63,7 +63,19 @@ const transaction = {
     findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
     create: jest.fn<(...args: unknown[]) => Promise<unknown>>()
   },
-  auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>() }
+  auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>() },
+  company: {
+    create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    updateMany: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    upsert: jest.fn<(...args: unknown[]) => Promise<unknown>>()
+  },
+  companyProfile: {
+    create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    updateMany: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    upsert: jest.fn<(...args: unknown[]) => Promise<unknown>>()
+  }
 };
 const prismaMock = {
   financeCounterparty: {
@@ -209,7 +221,7 @@ describe('CounterpartyService', () => {
     expect(transaction.auditLog.create).toHaveBeenCalledTimes(1);
   });
 
-  it('reconsults ReceitaWS server-side and stores only the minimum trusted cadastral fields', async () => {
+  it('reconsults ReceitaWS and enriches only the counterparty without changing the company profile', async () => {
     registryMock.lookup.mockResolvedValue(registryRecord);
     transaction.financeCounterparty.create.mockResolvedValue(enrichedCounterparty);
     transaction.auditLog.create.mockResolvedValue({});
@@ -241,6 +253,14 @@ describe('CounterpartyService', () => {
       source: 'ReceitaWS'
     });
     expect(auditCall.data.metadata.after).not.toHaveProperty('address');
+    expect(transaction.company.create).not.toHaveBeenCalled();
+    expect(transaction.company.update).not.toHaveBeenCalled();
+    expect(transaction.company.updateMany).not.toHaveBeenCalled();
+    expect(transaction.company.upsert).not.toHaveBeenCalled();
+    expect(transaction.companyProfile.create).not.toHaveBeenCalled();
+    expect(transaction.companyProfile.update).not.toHaveBeenCalled();
+    expect(transaction.companyProfile.updateMany).not.toHaveBeenCalled();
+    expect(transaction.companyProfile.upsert).not.toHaveBeenCalled();
   });
 
   it('does not open a database transaction when the server-side registry consultation fails', async () => {

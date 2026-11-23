@@ -76,7 +76,7 @@ type RequestMode = 'interactions' | 'generateContent';
 type GeminiAttemptCandidate = { model: string; mode: RequestMode };
 type GeminiRequestResult = { response: Response; model: string; mode: RequestMode };
 
-function buildPrompt(months: number, dashboard: Awaited<ReturnType<FinanceService['getDashboard']>>): string {
+function buildAnalysisInput(months: number, dashboard: Awaited<ReturnType<FinanceService['getDashboard']>>): string {
   const aggregateOnly = {
     periodMonths: months,
     currency: dashboard.currency,
@@ -146,10 +146,10 @@ export class GeminiInsightsService {
       throw new ServiceUnavailableException('Os insights Gemini ainda não estão configurados no servidor.');
     }
     const configuredModel = this.config.get<string>('GEMINI_MODEL')?.trim() || 'gemini-3.8-flash';
-    const prompt = buildPrompt(months, dashboard);
+    const analysisInput = buildAnalysisInput(months, dashboard);
     let result: GeminiRequestResult;
     try {
-      result = await this.requestWithFallback(apiKey, prompt, configuredModel);
+      result = await this.requestWithFallback(apiKey, analysisInput, configuredModel);
     } catch (error: unknown) {
       const failure = error instanceof GeminiRequestFailure ? error : new GeminiRequestFailure(error, configuredModel);
       throw await this.handleRequestFailure(principal, months, failure);
@@ -179,24 +179,24 @@ export class GeminiInsightsService {
     return candidates;
   }
 
-  private sendSingleRequest(apiKey: string, prompt: string, candidate: GeminiAttemptCandidate): Promise<Response> {
+  private sendSingleRequest(apiKey: string, analysisInput: string, candidate: GeminiAttemptCandidate): Promise<Response> {
     if (candidate.mode === 'generateContent') {
       return fetch(`${this.baseUrl}/models/${encodeURIComponent(candidate.model)}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: analysisInput }] }] }),
         signal: AbortSignal.timeout(this.timeoutMs)
       });
     }
     return fetch(this.interactionsUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ model: candidate.model, input: prompt }),
+      body: JSON.stringify({ model: candidate.model, input: analysisInput }),
       signal: AbortSignal.timeout(this.timeoutMs)
     });
   }
 
-  private async requestWithFallback(apiKey: string, prompt: string, model: string): Promise<GeminiRequestResult> {
+  private async requestWithFallback(apiKey: string, analysisInput: string, model: string): Promise<GeminiRequestResult> {
     const candidates = this.buildCandidates(model);
     let lastError: unknown;
     let lastResponse: Response | null = null;
@@ -206,7 +206,7 @@ export class GeminiInsightsService {
       lastCandidate = candidate;
       try {
         const upstreamResponse = await this.resilience.execute(
-          () => this.sendSingleRequest(apiKey, prompt, candidate),
+          () => this.sendSingleRequest(apiKey, analysisInput, candidate),
           (error) => transientNetworkFailure(error),
           (error) => transientNetworkFailure(error)
         );
