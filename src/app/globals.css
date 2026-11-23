@@ -517,7 +517,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .fiscal-calendar__status { width: auto; margin-left: auto; }
 .dashboard-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e6df; color: #909990; font-size: 9px; text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
-#visao-geral, #movimentacoes, #novo-lancamento, #insights, #estimativa-tributaria, #analises, #recorrencias, #calendario-fiscal, #conta-empresa, #privacidade-conta { scroll-margin-top: 94px; }
+#visao-geral, #movimentacoes, #novo-lancamento, #insights, #clientes-fornecedores, #analises, #auditoria-cnpjs, #estimativa-tributaria, #recorrencias, #calendario-fiscal, #conta-empresa, #privacidade-conta { scroll-margin-top: 94px; }
 
 @media (max-width: 980px) {
   .dashboard-app-layout { display: block; }

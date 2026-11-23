@@ -26,7 +26,7 @@ import { CnpjAuditPanel } from './cnpj-audit-panel';
 import { useRouter } from 'next/navigation';
 
 const periods = [3, 6, 12] as const;
-const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'clientes-fornecedores', 'auditoria-cnpjs', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
+const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'clientes-fornecedores', 'analises', 'auditoria-cnpjs', 'estimativa-tributaria', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
 
 function isExpiredSession(reason: unknown): boolean {
   return reason instanceof Error && reason.message.toLowerCase().includes('sessão expirou');
@@ -219,49 +219,38 @@ export function FinanceDashboard() {
                   <ExpenseCategoryChart report={report} />
                 </section>
 
-                <section className="dashboard-lower">
-                  <section className="dashboard-panel dashboard-panel--recent" aria-labelledby="recent-title">
-                    <div className="dashboard-panel__heading">
-                      <div><p className="dashboard-panel__kicker">REGISTROS</p><h2 id="recent-title">Movimentações recentes</h2></div>
-                      <span className="dashboard-panel__period">{report.summary.transactionCount} no período</span>
-                    </div>
-                    {report.recentTransactions.length ? (
-                      <ul className="recent-list">
-                        {report.recentTransactions.map((entry) => (
-                          <li className="recent-row" key={entry.id}>
-                            <span className={`recent-row__mark recent-row__mark--${entry.type.toLowerCase()}`} aria-hidden="true">{entry.type === 'INCOME' ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}</span>
-                            <span className="recent-row__details"><strong>{entry.description}</strong><small>{formatDate(entry.occurredAt)} · {transactionStatusLabels[entry.status]}{entry.counterparty ? ` · ${entry.counterparty.name}` : ''}</small></span>
-                            <strong className={`recent-row__amount recent-row__amount--${entry.type.toLowerCase()}`}>{entry.type === 'INCOME' ? '+' : '−'}{formatCurrency(entry.amount)}</strong>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : <p className="dashboard-empty-copy">Ainda não há movimentações no período selecionado.</p>}
-                  </section>
-
-                  <InsightsPanel months={months} transactionCount={report.summary.transactionCount} />
+                <section className="dashboard-panel dashboard-panel--recent" aria-labelledby="recent-title">
+                  <div className="dashboard-panel__heading">
+                    <div><p className="dashboard-panel__kicker">REGISTROS</p><h2 id="recent-title">Movimentações recentes</h2></div>
+                    <span className="dashboard-panel__period">{report.summary.transactionCount} no período</span>
+                  </div>
+                  {report.recentTransactions.length ? (
+                    <ul className="recent-list">
+                      {report.recentTransactions.map((entry) => (
+                        <li className="recent-row" key={entry.id}>
+                          <span className={`recent-row__mark recent-row__mark--${entry.type.toLowerCase()}`} aria-hidden="true">{entry.type === 'INCOME' ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}</span>
+                          <span className="recent-row__details"><strong>{entry.description}</strong><small>{formatDate(entry.occurredAt)} · {transactionStatusLabels[entry.status]}{entry.counterparty ? ` · ${entry.counterparty.name}` : ''}</small></span>
+                          <strong className={`recent-row__amount recent-row__amount--${entry.type.toLowerCase()}`}>{entry.type === 'INCOME' ? '+' : '−'}{formatCurrency(entry.amount)}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="dashboard-empty-copy">Ainda não há movimentações no período selecionado.</p>}
                 </section>
-
                 <TransactionHistory refreshKey={refreshKey} canEdit={user?.role !== 'READ_ONLY'} onMutatedAction={refreshFinanceData} />
-                <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
-                <CnpjAuditPanel />
-
-                {user ? <CompanyAccountPanel user={user} /> : null}
-
-                <TaxEstimatorPanel />
-
-                <AnalyticsPanel months={months} projectionMonths={3} />
-
-                <RecurrencePanel onChangedAction={refreshFinanceData} />
-
-                <FiscalCalendarPanel />
-
-                <PrivacyPanel />
-
                 {user?.role === 'READ_ONLY' ? (
                   <p className="dashboard-readonly">Seu perfil permite consultar os dados, mas não registrar lançamentos.</p>
                 ) : (
                   <TransactionForm onSubmitAction={handleTransaction} />
                 )}
+                <InsightsPanel months={months} transactionCount={report.summary.transactionCount} />
+                <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
+                <AnalyticsPanel months={months} projectionMonths={3} />
+                <CnpjAuditPanel />
+                <TaxEstimatorPanel />
+                <RecurrencePanel onChangedAction={refreshFinanceData} />
+                <FiscalCalendarPanel />
+                {user ? <CompanyAccountPanel user={user} /> : null}
+                <PrivacyPanel />
               </>
             ) : null}
 
