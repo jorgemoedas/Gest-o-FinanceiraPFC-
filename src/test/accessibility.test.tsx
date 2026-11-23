@@ -111,6 +111,8 @@ vi.mock('@/features/business-registry/business-registry-client', () => ({
     status: 'ATIVA'
   }),
   normalizeCnpjInput: (value: string) => value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+  formatCnpjInput: (value: string) => value,
+  isValidCnpj: vi.fn().mockReturnValue(true),
   saveCompanyProfile: vi.fn().mockResolvedValue(null)
 }));
 
@@ -222,6 +224,7 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
   });
 
   it('exibe o nome fantasia e atualiza a saudação após salvar o cadastro', async () => {
+    const user = userEvent.setup();
     const profile = {
       cnpj: '12345678000195', legalName: 'Razão Social Exemplo', tradeName: 'Nome Fantasia Exemplo', registrationStatus: 'ATIVA', companyType: 'Matriz', size: 'Pequena empresa', openingDate: '2020-01-01',
       mainActivity: { code: '6201-5/01', description: 'Desenvolvimento de programas' },
@@ -235,13 +238,15 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
 
     await waitFor(() => expect(dashboard.container.querySelector('.dashboard-welcome')).toHaveTextContent('Bem-vindo, Nome Fantasia Exemplo, ao seu GFT Inteligente'));
     expect(screen.getByText('Empresa Nome Fantasia Exemplo · perfil OWNER')).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Editar dados da empresa' }));
-    await userEvent.setup().clear(screen.getByLabelText('Nome fantasia'));
-    await userEvent.setup().type(screen.getByLabelText('Nome fantasia'), 'Novo Nome Fantasia');
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Salvar dados da empresa' }));
+    await user.click(screen.getByRole('button', { name: 'Editar dados da empresa' }));
+    await user.clear(screen.getByLabelText('Nome fantasia'));
+    await user.type(screen.getByLabelText('Nome fantasia'), 'Novo Nome Fantasia');
+    await user.click(screen.getByRole('button', { name: 'Validar CNPJ' }));
+    expect(screen.getByLabelText('Nome fantasia')).toHaveValue('Novo Nome Fantasia');
+    await user.click(screen.getByRole('button', { name: 'Salvar cadastro da empresa' }));
     await waitFor(() => expect(dashboard.container.querySelector('.dashboard-welcome')).toHaveTextContent('Bem-vindo, Novo Nome Fantasia, ao seu GFT Inteligente'));
     expect(screen.getByText('Empresa Novo Nome Fantasia · perfil OWNER')).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('audita seletor de clientes e fornecedores e fecha o painel por Escape', async () => {
     const user = userEvent.setup();

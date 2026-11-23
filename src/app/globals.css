@@ -904,6 +904,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .company-account__form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .company-account__form-actions .dashboard-submit { min-height: 38px; margin: 0; padding: 0 11px; font-size: 10px; }
 .company-account__form-actions .counterparty-selector__cancel { display: inline-flex; width: auto; min-height: 36px; align-items: center; justify-content: center; padding: 0 13px; white-space: nowrap; }
+.company-account__cnpj-status { display: inline-flex; min-height: 36px; align-items: center; padding: 0 10px; border: 1px solid #dce7dc; border-radius: 7px; color: #52715c; background: #f2f7ef; font-size: 9px; }
+.company-account__cnpj-status--invalid { border-color: #f0d0cc; color: #873933; background: #fff4f1; }
+.company-account__cnpj-status--inactive,
+.company-account__cnpj-status--unavailable { border-color: #eadfbd; color: #816a36; background: #fbf7e9; }
 .company-account__message { margin-top: 13px; }
 .company-account__success { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: #3b744b; font-size: 10px; }
 .company-account__success svg { flex: 0 0 auto; }

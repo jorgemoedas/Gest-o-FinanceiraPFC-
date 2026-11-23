@@ -3,9 +3,35 @@ import { businessRegistryRecordSchema } from './types';
 import type { BusinessRegistryRecord } from './types';
 
 const CNPJ_PATTERN = /^[A-Z0-9]{12}\d{2}$/;
+const FIRST_WEIGHTS = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] as const;
+const SECOND_WEIGHTS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] as const;
 
 export function normalizeCnpjInput(value: string): string {
   return value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+}
+
+function calculateDigit(value: string, weights: readonly number[]): number {
+  const sum = [...value].reduce((total, character, index) => total + (character.charCodeAt(0) - 48) * weights[index], 0);
+  const remainder = sum % 11;
+  return remainder < 2 ? 0 : 11 - remainder;
+}
+
+export function isValidCnpj(input: string): boolean {
+  const cnpj = normalizeCnpjInput(input);
+  if (!CNPJ_PATTERN.test(cnpj) || /^([A-Z0-9])\1{13}$/.test(cnpj)) return false;
+  const base = cnpj.slice(0, 12);
+  const firstDigit = calculateDigit(base, FIRST_WEIGHTS);
+  const secondDigit = calculateDigit(`${base}${firstDigit}`, SECOND_WEIGHTS);
+  return cnpj.slice(12) === `${firstDigit}${secondDigit}`;
+}
+
+export function formatCnpjInput(input: string): string {
+  const value = normalizeCnpjInput(input).slice(0, 14);
+  if (value.length <= 2) return value;
+  if (value.length <= 5) return `${value.slice(0, 2)}.${value.slice(2)}`;
+  if (value.length <= 8) return `${value.slice(0, 2)}.${value.slice(2, 5)}.${value.slice(5)}`;
+  if (value.length <= 12) return `${value.slice(0, 2)}.${value.slice(2, 5)}.${value.slice(5, 8)}/${value.slice(8)}`;
+  return `${value.slice(0, 2)}.${value.slice(2, 5)}.${value.slice(5, 8)}/${value.slice(8, 12)}-${value.slice(12)}`;
 }
 
 async function readRecord(response: Response, allowEmpty = false): Promise<BusinessRegistryRecord | null> {
@@ -60,7 +86,7 @@ export async function getCompanyProfile(): Promise<BusinessRegistryRecord | null
   return readRecord(response, true);
 }
 
-type CompanyProfilePayload = { cnpj: string; legalName?: string | null; [key: string]: string | null | undefined };
+type CompanyProfilePayload = { cnpj: string; legalName: string; [key: string]: string | null | undefined };
 
 export async function saveCompanyProfile(input: string | CompanyProfilePayload): Promise<BusinessRegistryRecord> {
   const payload = typeof input === 'string' ? { cnpj: normalizeCnpjInput(input) } : input;

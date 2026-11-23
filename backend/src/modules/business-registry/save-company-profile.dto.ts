@@ -8,10 +8,9 @@ export class SaveCompanyProfileDto {
   @Matches(/^[A-Z0-9]{12}\d{2}$/, { message: 'Informe um CNPJ válido de 14 caracteres.' })
   cnpj!: string;
 
-  @IsOptional()
   @IsString()
   @Length(1, 200)
-  legalName?: string;
+  legalName!: string;
 
   @IsOptional() @IsString() @MaxLength(200) tradeName?: string | null;
   @IsOptional() @IsString() @MaxLength(40) registrationStatus?: string | null;

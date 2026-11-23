@@ -30,7 +30,7 @@ export const businessRegistryRecordSchema = z.object({
 
 export const companyProfileSaveInputSchema = z.object({
   cnpj: cnpjSchema,
-  legalName: z.string().trim().min(1).max(200).optional(),
+  legalName: z.string().trim().min(1).max(200),
   tradeName: nullableTextSchema.optional(),
   registrationStatus: nullableTextSchema.optional(),
   companyType: nullableTextSchema.optional(),

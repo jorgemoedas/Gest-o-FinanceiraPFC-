@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  formatCnpjInput,
   getCompanyProfile,
+  isValidCnpj,
   lookupBusinessRegistry,
   normalizeCnpjInput,
   saveCompanyProfile
@@ -26,6 +28,12 @@ describe('business registry client', () => {
   it('normalizes punctuation and uppercase letters for numeric and alphanumeric CNPJs', () => {
     expect(normalizeCnpjInput('11.378.117/0001-20')).toBe('11378117000120');
     expect(normalizeCnpjInput('12.abc.345/01de-35')).toBe('12ABC34501DE35');
+  });
+
+  it('validates the digits and formats the CNPJ for the manual form', () => {
+    expect(isValidCnpj('11.378.117/0001-20')).toBe(true);
+    expect(isValidCnpj('11.378.117/0001-21')).toBe(false);
+    expect(formatCnpjInput('11378117000120')).toBe('11.378.117/0001-20');
   });
 
   it('rejects malformed CNPJ input before calling the BFF', async () => {
@@ -65,6 +73,15 @@ describe('business registry client', () => {
       method: 'PUT', cache: 'no-store', credentials: 'same-origin',
       body: JSON.stringify({ cnpj: '11378117000120' })
     }));
+  });
+
+  it('sends manually entered fields without replacing them with lookup data', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...record, source: 'Manual' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const input = { cnpj: '11.378.117/0001-20', legalName: 'Razão manual', tradeName: 'Fantasia manual', mainActivityDescription: 'Atividade manual' };
+
+    await expect(saveCompanyProfile(input)).resolves.toMatchObject({ source: 'Manual' });
+    expect(fetchMock).toHaveBeenCalledWith('/api/business-registry/profile', expect.objectContaining({ body: JSON.stringify({ ...input, cnpj: '11378117000120' }) }));
   });
 
   it('surfaces a safe API message for a CNPJ not found by ReceitaWS', async () => {

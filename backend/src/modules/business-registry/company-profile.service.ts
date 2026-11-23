@@ -101,7 +101,7 @@ function toRegistryRecord(profile: CompanyProfile): BusinessRegistryRecord {
       state: profile.state,
       postalCode: profile.postalCode
     },
-    source: 'ReceitaWS',
+    source: profile.source,
     sourceUpdatedAt: profile.consultedAt.toISOString()
   };
 }
@@ -156,12 +156,13 @@ export class CompanyProfileService {
     if (!isValidCnpj(cnpj)) throw new BadRequestException('Informe um CNPJ válido de 14 caracteres.');
 
     let record: BusinessRegistryRecord;
-    const manual = typeof input !== 'string' && Boolean(input.legalName?.trim());
+    const manual = typeof input !== 'string';
     if (manual) {
       const value = input as SaveCompanyProfileDto;
+      if (!value.legalName?.trim()) throw new BadRequestException('Informe a razão social da empresa.');
       record = {
         cnpj,
-        legalName: value.legalName!.trim(),
+        legalName: value.legalName.trim(),
         tradeName: value.tradeName?.trim() || null,
         registrationStatus: value.registrationStatus?.trim() || null,
         companyType: value.companyType?.trim() || null,
@@ -217,7 +218,7 @@ export class CompanyProfileService {
           const updated = await transaction.companyProfile.findUnique({
             where: { companyId: principal.companyId }
           });
-          if (!updated) throw new ConflictException('O perfil foi alterado por outra solicitação. Atualize a página e tente novamente.');
+        if (!updated) throw new ConflictException('O perfil foi alterado por outra solicitação. Atualize a página e tente novamente.');
           profile = updated;
         } else {
           profile = await transaction.companyProfile.upsert({
@@ -226,6 +227,15 @@ export class CompanyProfileService {
             update: { ...data, version: { increment: 1 } }
           });
         }
+
+        const companyName = (profile.tradeName?.trim() || profile.legalName.trim());
+        if (companyName.length > 160) {
+          throw new BadRequestException('O nome da empresa deve ter no máximo 160 caracteres.');
+        }
+        await transaction.company.update({
+          where: { id: principal.companyId },
+          data: { name: companyName }
+        });
 
         await transaction.auditLog.create({
           data: {

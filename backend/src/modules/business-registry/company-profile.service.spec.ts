@@ -63,6 +63,7 @@ function storedProfile(overrides: Record<string, unknown> = {}) {
 }
 
 const transaction = {
+  company: { update: jest.fn<(...args: unknown[]) => Promise<unknown>>() },
   companyProfile: {
     findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
@@ -136,6 +137,7 @@ describe('CompanyProfileService', () => {
       update: expect.objectContaining({ cnpj: record.cnpj, version: { increment: 1 } })
     }));
     expect(transaction.companyProfile.updateMany).not.toHaveBeenCalled();
+    expect(transaction.company.update).toHaveBeenCalledWith({ where: { id: principal.companyId }, data: { name: record.tradeName } });
     expect(transaction.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
         action: 'COMPANY_PROFILE_SAVED',
@@ -213,8 +215,36 @@ describe('CompanyProfileService', () => {
 
   it('rejects an invalid CNPJ before contacting the provider or database', async () => {
     await expect(service.saveForCompany('12345', principal)).rejects.toThrow('CNPJ válido');
+    await expect(service.saveForCompany('11378117000121', principal)).rejects.toThrow('CNPJ válido');
     expect(registryMock.lookup).not.toHaveBeenCalled();
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('saves manually entered fields without consulting ReceitaWS and updates the company name', async () => {
+    const manual = {
+      cnpj: record.cnpj,
+      legalName: 'Razão preenchida manualmente',
+      tradeName: 'Fantasia preenchida manualmente',
+      registrationStatus: 'Ativa',
+      companyType: 'LTDA',
+      size: 'Média',
+      openingDate: '01/01/2020',
+      mainActivityCode: '62.01-5-01',
+      mainActivityDescription: 'Atividade informada manualmente',
+      street: 'Rua manual', number: '10', complement: null, district: 'Centro', city: 'São Paulo', state: 'SP', postalCode: '01001000'
+    };
+    const saved = storedProfile({ legalName: manual.legalName, tradeName: manual.tradeName, source: 'Manual' });
+    transaction.companyProfile.findUnique.mockResolvedValue(null);
+    transaction.companyProfile.upsert.mockResolvedValue(saved);
+    transaction.auditLog.create.mockResolvedValue({});
+
+    await expect(service.saveForCompany(manual, principal)).resolves.toMatchObject({ source: 'Manual', legalName: manual.legalName, tradeName: manual.tradeName });
+
+    expect(registryMock.lookup).not.toHaveBeenCalled();
+    expect(transaction.company.update).toHaveBeenCalledWith({ where: { id: principal.companyId }, data: { name: manual.tradeName } });
+    expect(transaction.companyProfile.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: expect.objectContaining({ source: 'Manual', legalName: manual.legalName, tradeName: manual.tradeName })
+    }));
   });
 
   it('rejects provider fields beyond database limits before persistence', async () => {
