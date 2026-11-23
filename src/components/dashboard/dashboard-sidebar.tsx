@@ -87,7 +87,7 @@ export function DashboardSidebar({ activeSection, isOpen, isCollapsed, showTrans
         <div className="dashboard-sidebar__brand">
           <span className="dashboard-sidebar__brand-mark" aria-hidden="true"><Wallet size={20} /></span>
           <span className="dashboard-sidebar__brand-copy"><strong>GFT Inteligente</strong><small>Gestão financeira</small></span>
-          <button className="dashboard-sidebar__collapse" type="button" onClick={onToggleCollapsed} aria-expanded={!isCollapsed} aria-label={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'} title={isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}>
+          <button className="dashboard-sidebar__collapse" type="button" onClick={onToggleCollapsed} aria-expanded={!isCollapsed} aria-label={isCollapsed ? 'Abrir menu lateral' : 'Fechar menu lateral'} title={isCollapsed ? 'Abrir menu lateral' : 'Fechar menu lateral'}>
             {isCollapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
           </button>
         </div>

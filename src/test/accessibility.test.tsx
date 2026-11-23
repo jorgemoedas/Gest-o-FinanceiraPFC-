@@ -205,6 +205,17 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
     expect(screen.queryByRole('region', { name: 'Editar 1 lançamentos selecionados' })).not.toBeInTheDocument();
   });
 
+  it('mostra o logo e o botão de reabertura quando a barra lateral está recolhida', async () => {
+    window.localStorage.setItem('gft-sidebar-collapsed', 'true');
+    const dashboard = render(<FinanceDashboard />);
+    await waitFor(() => expect(dashboard.container.querySelector('.dashboard-header__sidebar-brand')).toBeInTheDocument());
+    const headerBrand = dashboard.container.querySelector('.dashboard-header__sidebar-brand');
+    expect(headerBrand).toHaveTextContent('GFT Inteligente');
+    const reopenButton = headerBrand?.querySelector('.dashboard-sidebar__reopen');
+    expect(reopenButton).toHaveAttribute('aria-label', 'Abrir menu lateral');
+    expect(reopenButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('audita seletor de clientes e fornecedores e fecha o painel por Escape', async () => {
     const user = userEvent.setup();
     const view = render(<CounterpartySelector entryType="INCOME" value={null} onChangeAction={vi.fn()} />);

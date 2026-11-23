@@ -144,10 +144,11 @@ export function FinanceDashboard() {
           onToggleCollapsed={toggleSidebarCollapsed}
         />
         <div className="dashboard-app-main">
-          <header className="dashboard-header">
-            <button className="dashboard-menu-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={sidebarOpen} aria-controls="dashboard-sidebar">
+          <header className={`dashboard-header${sidebarCollapsed ? ' dashboard-header--sidebar-collapsed' : ''}`}>
+            {sidebarCollapsed ? <div className="dashboard-header__sidebar-brand"><span className="dashboard-sidebar__brand-mark" aria-hidden="true"><Wallet size={20} /></span><span><strong>GFT Inteligente</strong><small>Gestão financeira</small></span><button className="dashboard-sidebar__reopen" type="button" onClick={() => { toggleSidebarCollapsed(); if (window.innerWidth <= 980) setSidebarOpen(true); }} aria-label="Abrir menu lateral" aria-expanded="false" title="Abrir menu lateral"><Menu size={19} aria-hidden="true" /></button></div> : null}
+            {!sidebarCollapsed ? <button className="dashboard-menu-toggle" type="button" onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? 'Fechar menu lateral' : 'Abrir menu lateral'} aria-expanded={sidebarOpen} aria-controls="dashboard-sidebar">
               {sidebarOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
-            </button>
+            </button> : null}
             <div className="dashboard-header__right">
               <div className="dashboard-header__user-info">
                 {user ? <span className="dashboard-user" title={user.email}>{user.email}</span> : null}
