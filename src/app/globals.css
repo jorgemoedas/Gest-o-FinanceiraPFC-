@@ -340,8 +340,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dashboard-sidebar__link--active svg { color: #f0c391; }
 .dashboard-sidebar__scrim { display: none; }
 .dashboard-app-main { min-width: 0; }
-.dashboard-header { position: sticky; z-index: 5; top: 0; display: flex; min-height: 76px; align-items: center; justify-content: flex-end; gap: 20px; padding: 12px clamp(20px, 4vw, 56px); border-bottom: 1px solid #e0e4dc; background: rgb(255 254 250 / 94%); backdrop-filter: blur(12px); }
-.dashboard-header__left { display: flex; min-width: 0; align-items: center; gap: 14px; }
+.dashboard-header { position: sticky; z-index: 5; top: 0; display: flex; width: 100%; min-height: 76px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(20px, 4vw, 56px); border-bottom: 1px solid #e0e4dc; background: rgb(255 254 250 / 94%); backdrop-filter: blur(12px); }
+.dashboard-header__left { display: flex; min-width: 0; flex: 0 0 auto; align-items: center; gap: 14px; }
 .dashboard-header__brand { display: flex; min-width: 0; align-items: center; gap: 11px; }
 .dashboard-header__brand > span:last-child { display: grid; gap: 3px; min-width: 0; }
 .dashboard-header__brand strong { color: var(--forest); font-size: 12px; font-weight: 730; }
@@ -349,7 +349,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dashboard-sidebar-toggle { display: inline-grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #d8ded6; border-radius: 8px; color: #536157; background: #fffefa; cursor: pointer; }
 .dashboard-sidebar-toggle:hover { border-color: #aab9ad; color: var(--forest); background: #f5f8f3; }
 .dashboard-sidebar-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.dashboard-header__right { display: flex; min-width: 0; align-items: center; gap: 16px; }
+.dashboard-header__right { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; gap: 16px; }
 .dashboard-header__user-info { display: grid; min-width: 0; gap: 3px; text-align: right; }
 .dashboard-user, .dashboard-company-top { display: block; max-width: min(38vw, 430px); overflow: hidden; color: #6c786f; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-company-top { color: #879188; font-size: 9px; }
@@ -538,6 +538,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 720px) {
   .dashboard-header { min-height: 65px; padding: 10px 17px; }
+  .dashboard-header { gap: 10px; }
+  .dashboard-header__left { gap: 10px; }
   .dashboard-header__right { gap: 10px; }
   .dashboard-header__user-info { max-width: 48vw; }
   .dashboard-user { max-width: 100%; font-size: 9px; }
@@ -564,6 +566,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .recent-row { gap: 9px; }
   .recent-row__details strong { max-width: 38vw; }
   .recent-row__amount { font-size: 10px; }
+}
+@media (max-width: 420px) {
+  .dashboard-header { padding-inline: 12px; }
+  .dashboard-header__left { gap: 8px; }
+  .dashboard-header__brand { gap: 8px; }
+  .dashboard-header__user-info { max-width: 25vw; }
+  .dashboard-company-top { display: none; }
+  .dashboard-logout { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dashboard-page *, .dashboard-page *::before, .dashboard-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
