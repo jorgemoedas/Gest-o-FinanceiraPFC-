@@ -25,6 +25,8 @@ type Props = {
 const PAGE_SIZE = 100;
 const CREATED_EVENT = 'gft-inteligente:counterparty-created';
 const CREATED_STORAGE_KEY = 'gft-inteligente:counterparty-created';
+export const DELETED_EVENT = 'gft-inteligente:counterparty-deleted';
+const DELETED_STORAGE_KEY = 'gft-inteligente:counterparty-deleted';
 const roleLabels: Record<CounterpartyRole, string> = {
   CUSTOMER: 'Cliente',
   SUPPLIER: 'Fornecedor',
@@ -84,6 +86,26 @@ function readCreatedCounterparty(value: string | null): FinanceCounterparty | nu
     if (typeof payload !== 'object' || payload === null || !('counterparty' in payload)) return null;
     const result = financeCounterpartySchema.safeParse(payload.counterparty);
     return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function publishDeletedCounterparty(id: string): void {
+  window.dispatchEvent(new CustomEvent<{ id: string }>(DELETED_EVENT, { detail: { id } }));
+  try {
+    window.localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify({ id, at: Date.now() }));
+  } catch {
+    return;
+  }
+}
+
+function readDeletedCounterparty(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const payload: unknown = JSON.parse(value);
+    if (typeof payload !== 'object' || payload === null || !('id' in payload) || typeof payload.id !== 'string') return null;
+    return payload.id;
   } catch {
     return null;
   }
@@ -178,13 +200,28 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
     function handleStorage(event: StorageEvent) {
       if (event.key === CREATED_STORAGE_KEY) addCreatedCounterparty(readCreatedCounterparty(event.newValue));
     }
+    function removeDeletedCounterparty(id: string | null) {
+      if (!id) return;
+      setItems((current) => current.filter((item) => item.id !== id));
+      if (value === id) onChangeAction(null);
+    }
+    function handleDeleted(event: Event) {
+      removeDeletedCounterparty((event as CustomEvent<{ id: string }>).detail?.id ?? null);
+    }
+    function handleDeletedStorage(event: StorageEvent) {
+      if (event.key === DELETED_STORAGE_KEY) removeDeletedCounterparty(readDeletedCounterparty(event.newValue));
+    }
     window.addEventListener(CREATED_EVENT, handleCreated);
+    window.addEventListener(DELETED_EVENT, handleDeleted);
     window.addEventListener('storage', handleStorage);
+    window.addEventListener('storage', handleDeletedStorage);
     return () => {
       window.removeEventListener(CREATED_EVENT, handleCreated);
+      window.removeEventListener(DELETED_EVENT, handleDeleted);
       window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('storage', handleDeletedStorage);
     };
-  }, [requiredRole]);
+  }, [onChangeAction, requiredRole, value]);
 
   useEffect(() => {
     function closeOnOutside(event: MouseEvent) {

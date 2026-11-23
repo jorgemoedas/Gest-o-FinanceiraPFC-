@@ -1,4 +1,4 @@
-import { BadGatewayException, ConflictException, Injectable } from '@nestjs/common';
+import { BadGatewayException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CounterpartyRole, Prisma } from '../../generated/prisma/client';
 import { AuthPrincipal } from '../../common/auth-principal';
 import { PrismaService } from '../../database/prisma.service';
@@ -52,6 +52,10 @@ function toRegistryData(record: BusinessRegistryRecord, requestedCnpj: string) {
 
 function isUniqueConflict(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
+}
+
+function isForeignKeyConflict(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2003';
 }
 
 function auditSnapshot(counterparty: {
@@ -167,6 +171,49 @@ export class CounterpartyService {
       throw error;
     }
   }
+  async remove(principal: AuthPrincipal, id: string): Promise<{ deleted: true }> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await setTenantContext(tx, principal);
+        const counterparty = await tx.financeCounterparty.findFirst({
+          where: { id, companyId: principal.companyId },
+          select: counterpartySelect
+        });
+        if (!counterparty) throw new NotFoundException('Cliente ou fornecedor não encontrado.');
+
+        const [transactionLinks, recurrenceLinks] = await Promise.all([
+          tx.financeTransaction.count({ where: { companyId: principal.companyId, counterpartyId: id } }),
+          tx.financeRecurrence.count({ where: { companyId: principal.companyId, counterpartyId: id } })
+        ]);
+        const linkCount = transactionLinks + recurrenceLinks;
+        if (linkCount > 0) {
+          throw new ConflictException(`Não é possível excluir este cadastro porque ele possui ${linkCount} vínculo${linkCount === 1 ? '' : 's'} financeiro${linkCount === 1 ? '' : 's'}.`);
+        }
+
+        await tx.financeCounterparty.delete({ where: { id_companyId: { id, companyId: principal.companyId } } });
+        await tx.auditLog.create({
+          data: {
+            actorUserId: principal.userId,
+            companyId: principal.companyId,
+            action: 'FINANCE_COUNTERPARTY_DELETED',
+            entityType: 'FinanceCounterparty',
+            entityId: counterparty.id,
+            metadata: {
+              before: auditSnapshot(counterparty),
+              after: null
+            } satisfies Prisma.InputJsonObject
+          }
+        });
+        return { deleted: true };
+      });
+    } catch (error: unknown) {
+      if (isForeignKeyConflict(error)) {
+        throw new ConflictException('Não é possível excluir este cadastro porque ele possui vínculos financeiros.');
+      }
+      throw error;
+    }
+  }
+
   async listCnpjAudit(principal: AuthPrincipal) {
     return this.prisma.$transaction(async (tx) => {
       await setTenantContext(tx, principal);

@@ -243,7 +243,7 @@ export function FinanceDashboard() {
                   <TransactionForm onSubmitAction={handleTransaction} />
                 )}
                 <InsightsPanel months={months} transactionCount={report.summary.transactionCount} />
-                <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
+                <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} canDelete={user?.role === 'OWNER' || user?.role === 'ADMIN'} />
                 <AnalyticsPanel months={months} projectionMonths={3} />
                 <CnpjAuditPanel />
                 <TaxEstimatorPanel />

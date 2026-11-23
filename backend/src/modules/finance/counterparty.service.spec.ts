@@ -61,8 +61,12 @@ const transaction = {
   financeCounterparty: {
     count: jest.fn<(...args: unknown[]) => Promise<number>>(),
     findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
-    create: jest.fn<(...args: unknown[]) => Promise<unknown>>()
+    findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    delete: jest.fn<(...args: unknown[]) => Promise<unknown>>()
   },
+  financeTransaction: { count: jest.fn<(...args: unknown[]) => Promise<number>>() },
+  financeRecurrence: { count: jest.fn<(...args: unknown[]) => Promise<number>>() },
   auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>() },
   company: {
     create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
@@ -284,6 +288,56 @@ describe('CounterpartyService', () => {
       role: CounterpartyRole.SUPPLIER,
       cnpj: registryRecord.cnpj
     })).rejects.toBeInstanceOf(ConflictException);
+    expect(transaction.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it('removes an unlinked counterparty and records its previous state', async () => {
+    transaction.financeCounterparty.findFirst.mockResolvedValue(counterparty);
+    transaction.financeTransaction.count.mockResolvedValue(0);
+    transaction.financeRecurrence.count.mockResolvedValue(0);
+    transaction.financeCounterparty.delete.mockResolvedValue(counterparty);
+    transaction.auditLog.create.mockResolvedValue({});
+
+    await expect(service.remove(principal, counterparty.id)).resolves.toEqual({ deleted: true });
+
+    expect(setTenantContext).toHaveBeenCalledWith(transaction, principal);
+    expect(transaction.financeCounterparty.findFirst).toHaveBeenCalledWith({
+      where: { id: counterparty.id, companyId: principal.companyId },
+      select: { id: true, name: true, role: true, cnpj: true, legalName: true, tradeName: true, source: true, consultedAt: true }
+    });
+    expect(transaction.financeTransaction.count).toHaveBeenCalledWith({ where: { companyId: principal.companyId, counterpartyId: counterparty.id } });
+    expect(transaction.financeRecurrence.count).toHaveBeenCalledWith({ where: { companyId: principal.companyId, counterpartyId: counterparty.id } });
+    expect(transaction.financeCounterparty.delete).toHaveBeenCalledWith({ where: { id_companyId: { id: counterparty.id, companyId: principal.companyId } } });
+    expect(transaction.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        actorUserId: principal.userId,
+        companyId: principal.companyId,
+        action: 'FINANCE_COUNTERPARTY_DELETED',
+        entityId: counterparty.id,
+        metadata: expect.objectContaining({ before: expect.objectContaining({ id: counterparty.id }), after: null })
+      })
+    }));
+  });
+
+  it('blocks removal when transactions or recurrences reference the counterparty', async () => {
+    transaction.financeCounterparty.findFirst.mockResolvedValue(counterparty);
+    transaction.financeTransaction.count.mockResolvedValue(1);
+    transaction.financeRecurrence.count.mockResolvedValue(2);
+
+    await expect(service.remove(principal, counterparty.id)).rejects.toBeInstanceOf(ConflictException);
+
+    expect(transaction.financeCounterparty.delete).not.toHaveBeenCalled();
+    expect(transaction.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it('maps a foreign-key conflict during removal to a safe conflict response', async () => {
+    transaction.financeCounterparty.findFirst.mockResolvedValue(counterparty);
+    transaction.financeTransaction.count.mockResolvedValue(0);
+    transaction.financeRecurrence.count.mockResolvedValue(0);
+    transaction.financeCounterparty.delete.mockRejectedValue({ code: 'P2003' });
+
+    await expect(service.remove(principal, counterparty.id)).rejects.toBeInstanceOf(ConflictException);
+
     expect(transaction.auditLog.create).not.toHaveBeenCalled();
   });
 });

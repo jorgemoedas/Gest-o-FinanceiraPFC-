@@ -10,4 +10,11 @@ describe('FinanceController counterparty access', () => {
     expect(roles).toEqual([CompanyRole.OWNER, CompanyRole.ADMIN, CompanyRole.MEMBER]);
     expect(roles).not.toContain(CompanyRole.READ_ONLY);
   });
+
+  it('allows counterparty deletion only for OWNER and ADMIN', () => {
+    const roles = Reflect.getMetadata(ROLES_KEY, FinanceController.prototype.removeCounterparty);
+    expect(roles).toEqual([CompanyRole.OWNER, CompanyRole.ADMIN]);
+    expect(roles).not.toContain(CompanyRole.MEMBER);
+    expect(roles).not.toContain(CompanyRole.READ_ONLY);
+  });
 });

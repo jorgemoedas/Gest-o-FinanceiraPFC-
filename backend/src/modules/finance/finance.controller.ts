@@ -92,6 +92,16 @@ export class FinanceController {
     return this.support.counterparties.create(principal, input);
   }
 
+  @Delete('counterparties/:id')
+  @UseGuards(RolesGuard)
+  @Roles(CompanyRole.OWNER, CompanyRole.ADMIN)
+  removeCounterparty(
+    @CurrentUser() principal: AuthPrincipal,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+  ) {
+    return this.support.counterparties.remove(principal, id);
+  }
+
   @Get('dashboard')
   dashboard(@CurrentUser() principal: AuthPrincipal, @Query() query: DashboardQueryDto) {
     return this.finance.getDashboard(principal, query.months);

@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, LoaderCircle, Search, UserRoundPlus } from 'lucide-react';
+import { Building2, LoaderCircle, Search, Trash2, UserRoundPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatCurrency, formatDate, transactionStatusLabels, categoryLabels } from '@/features/finance/format';
-import { getFinanceCounterparties, getFinanceTransactions } from '@/features/finance/finance-client';
+import { deleteFinanceCounterparty, getFinanceCounterparties, getFinanceTransactions } from '@/features/finance/finance-client';
 import type { CounterpartyRole, FinanceCounterparty, FinanceTransaction } from '@/features/finance/types';
 import { normalizeCnpjInput } from '@/features/business-registry/business-registry-client';
-import { CounterpartySelector } from './counterparty-selector';
+import { CounterpartySelector, publishDeletedCounterparty } from './counterparty-selector';
 
 const pageSize = 100;
 const roleLabels: Record<CounterpartyRole, string> = {
@@ -53,7 +53,7 @@ async function loadTransactionsForCounterparty(counterparty: FinanceCounterparty
   return all.sort((first, second) => Date.parse(second.occurredAt) - Date.parse(first.occurredAt));
 }
 
-export function CounterpartyDirectoryPanel({ canCreate }: { canCreate: boolean }) {
+export function CounterpartyDirectoryPanel({ canCreate, canDelete }: { canCreate: boolean; canDelete: boolean }) {
   const router = useRouter();
   const [items, setItems] = useState<FinanceCounterparty[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,6 +66,9 @@ export function CounterpartyDirectoryPanel({ canCreate }: { canCreate: boolean }
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [transactionError, setTransactionError] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteNotice, setDeleteNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -138,6 +141,27 @@ export function CounterpartyDirectoryPanel({ canCreate }: { canCreate: boolean }
     return { income, expense, total: income + expense };
   }, [transactions]);
 
+  async function removeSelectedCounterparty() {
+    if (!selected || deletingId) return;
+    const id = selected.id;
+    setDeletingId(id);
+    setError('');
+    setDeleteNotice('');
+    try {
+      await deleteFinanceCounterparty(id);
+      setItems((current) => current.filter((item) => item.id !== id));
+      setSelectedId('');
+      setTransactions([]);
+      setPendingDeleteId(null);
+      setDeleteNotice('Cadastro excluído com sucesso.');
+      publishDeletedCounterparty(id);
+    } catch (reason: unknown) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível excluir o cliente ou fornecedor.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section id="clientes-fornecedores" className="dashboard-panel counterparty-directory" aria-labelledby="counterparty-directory-title">
       <div className="dashboard-panel__heading">
@@ -190,6 +214,7 @@ export function CounterpartyDirectoryPanel({ canCreate }: { canCreate: boolean }
       ) : null}
 
       {error ? <p className="notice notice--error counterparty-directory__error" role="alert">{error}</p> : null}
+      {deleteNotice ? <p className="dashboard-notice counterparty-directory__notice" role="status">{deleteNotice}</p> : null}
       {loading ? <p className="counterparty-directory__status" role="status"><LoaderCircle className="spinner" size={16} /> Carregando cadastros…</p> : null}
 
       {!loading ? (
@@ -220,6 +245,24 @@ export function CounterpartyDirectoryPanel({ canCreate }: { canCreate: boolean }
                   <div><p className="dashboard-panel__kicker">DETALHES</p><h3 id="counterparty-details-title">{selected.name}</h3></div>
                   <span className="counterparty-directory__role-badge">{roleLabels[selected.role]}</span>
                 </div>
+                {canDelete ? (
+                  <div className="counterparty-directory__delete">
+                    {pendingDeleteId === selected.id ? (
+                      <div className="counterparty-directory__delete-confirm" role="alert">
+                        <span>Excluir este cadastro? A ação não pode ser desfeita.</span>
+                        <button className="counterparty-selector__add counterparty-selector__add--danger" type="button" onClick={() => void removeSelectedCounterparty()} disabled={deletingId === selected.id}>
+                          {deletingId === selected.id ? <LoaderCircle className="spinner" size={14} /> : <Trash2 size={14} aria-hidden="true" />}
+                          {deletingId === selected.id ? 'Excluindo…' : 'Confirmar exclusão'}
+                        </button>
+                        <button className="transaction-history__reset counterparty-selector__cancel" type="button" onClick={() => setPendingDeleteId(null)} disabled={deletingId === selected.id}>Cancelar</button>
+                      </div>
+                    ) : (
+                      <button className="counterparty-selector__add counterparty-selector__add--danger" type="button" onClick={() => setPendingDeleteId(selected.id)} aria-label={`Excluir ${selected.name}`}>
+                        <Trash2 size={14} aria-hidden="true" /> Excluir
+                      </button>
+                    )}
+                  </div>
+                ) : null}
                 {selected.cnpj ? <p className="counterparty-directory__detail-cnpj"><span>CNPJ</span>{formatCnpj(selected.cnpj)}</p> : null}
                 <div className="counterparty-directory__totals" aria-label="Totais movimentados">
                   <div><span>Receitas vinculadas</span><strong>{formatCurrency(totals.income)}</strong></div>

@@ -34,6 +34,7 @@ export const financeCounterpartyListSchema = z.object({
   totalPages: z.number().int().nonnegative(),
   items: z.array(financeCounterpartySchema)
 }).strict();
+export const financeCounterpartyDeletionSchema = z.object({ deleted: z.literal(true) }).strict();
 const openBalanceSchema = z.object({
   amount: finiteNumberSchema,
   count: z.number().int().nonnegative()

@@ -1,5 +1,5 @@
 import { extractApiMessage } from '@/features/auth/api-message';
-import { financeCounterpartyListSchema, financeCounterpartySchema, financeDashboardSchema, financeInsightSchema, financeTransactionCancellationSchema, financeTransactionListSchema, financeTransactionRefundSchema, financeTransactionSchema } from './types';
+import { financeCounterpartyDeletionSchema, financeCounterpartyListSchema, financeCounterpartySchema, financeDashboardSchema, financeInsightSchema, financeTransactionCancellationSchema, financeTransactionListSchema, financeTransactionRefundSchema, financeTransactionSchema } from './types';
 import type { CounterpartyRole, FinanceCounterparty, FinanceCounterpartyList, FinanceCounterpartyListQuery, FinanceDashboard, FinanceInsight, FinanceTransaction, FinanceTransactionList, FinanceTransactionListQuery } from './types';
 import type { TransactionInput, TransactionUpdateInput } from './validation';
 
@@ -61,6 +61,13 @@ export async function createFinanceCounterparty(input: { name: string; role: Cou
   });
   const result = financeCounterpartySchema.safeParse(payload);
   if (!result.success) throw new Error('A API financeira retornou um cadastro de contraparte inválido.');
+  return result.data;
+}
+
+export async function deleteFinanceCounterparty(id: string): Promise<{ deleted: true }> {
+  const payload = await requestJson(`/api/finance/counterparties/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  const result = financeCounterpartyDeletionSchema.safeParse(payload);
+  if (!result.success) throw new Error('A API financeira retornou uma confirmação de exclusão inválida.');
   return result.data;
 }
 
