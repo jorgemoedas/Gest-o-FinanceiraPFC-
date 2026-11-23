@@ -264,10 +264,11 @@ export function TransactionHistory({
       </form>
 
       {eligibleItems.length > 0 ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
+        <div className="transaction-history__selection-bar">
+          <label className="transaction-history__selection">
             <input
               type="checkbox"
+              className="transaction-history__checkbox"
               checked={selectedItems.length === eligibleItems.length && eligibleItems.length > 0}
               onChange={(event) => setSelectedIds(event.target.checked ? eligibleItems.map((item) => item.id) : [])}
               aria-label="Selecionar todos os lançamentos elegíveis desta página"
@@ -312,6 +313,7 @@ export function TransactionHistory({
                   {editable ? (
                     <input
                       type="checkbox"
+                      className="transaction-history__checkbox"
                       checked={selectedIds.includes(item.id)}
                       onChange={() => toggleSelected(item.id)}
                       aria-label={`Selecionar ${item.description} para edição em lote`}

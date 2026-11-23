@@ -115,10 +115,10 @@ export function RecurrencePanel({ onChangedAction }: Props) {
   const categories = type === 'INCOME' ? incomeCategories : expenseCategories;
 
   return (
-    <section className="dashboard-panel" aria-labelledby="recurrence-title">
+    <section className="dashboard-panel recurrence-panel" aria-labelledby="recurrence-title">
       <div className="dashboard-panel__heading">
         <div><p className="dashboard-panel__kicker">AUTOMAÇÕES</p><h2 id="recurrence-title">Recorrências financeiras</h2></div>
-        <button type="button" onClick={() => void runDue()} disabled={loading || saving || running} aria-label="Materializar pendências">
+        <button className="dashboard-submit recurrence-panel__run" type="button" onClick={() => void runDue()} disabled={loading || saving || running} aria-label="Materializar pendências">
           {running ? <LoaderCircle className="spinner" size={15} /> : <Play size={15} />} Materializar agora
         </button>
       </div>
@@ -133,7 +133,7 @@ export function RecurrencePanel({ onChangedAction }: Props) {
           <label className="dashboard-field"><span>Intervalo</span><input value={intervalCount} onChange={(event) => setIntervalCount(event.target.value)} type="number" min="1" max="12" step="1" required /></label>
           <label className="dashboard-field"><span>Primeira execução</span><input value={startDate} onChange={(event) => setStartDate(event.target.value)} type="date" required /></label>
         </div>
-        <div><button type="submit" disabled={saving || loading}><Plus size={15} /> {saving ? 'Salvando…' : 'Adicionar recorrência'}</button></div>
+        <div><button className="dashboard-submit recurrence-panel__create" type="submit" disabled={saving || loading}><Plus size={15} /> {saving ? 'Salvando…' : 'Adicionar recorrência'}</button></div>
       </form>
       {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
       {notice ? <p className="dashboard-notice" role="status">{notice}</p> : null}
@@ -145,7 +145,7 @@ export function RecurrencePanel({ onChangedAction }: Props) {
             <li className="recent-row" key={item.id}>
               <span className={`recent-row__mark recent-row__mark--${item.type.toLowerCase()}`} aria-hidden="true"><Power size={16} /></span>
               <span className="recent-row__details"><strong>{item.description}</strong><small>{item.type === 'INCOME' ? 'Receita' : 'Despesa'} · {categoryLabels[item.category]} · {formatCurrency(item.amount)} · próxima em {formatDate(item.nextRunAt)}</small></span>
-              <button type="button" onClick={() => void toggle(item)} disabled={saving || running} aria-label={item.isActive ? 'Desativar recorrência' : 'Ativar recorrência'}>{item.isActive ? 'Desativar' : 'Ativar'}</button>
+              <button className="recurrence-panel__toggle" type="button" onClick={() => void toggle(item)} disabled={saving || running} aria-label={item.isActive ? 'Desativar recorrência' : 'Ativar recorrência'}>{item.isActive ? 'Desativar' : 'Ativar'}</button>
             </li>
           ))}
         </ul>

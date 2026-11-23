@@ -432,17 +432,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .transaction-history__search { min-width: 0; }
 .transaction-history__actions { display: flex; align-items: center; gap: 6px; }
 .transaction-history__apply { min-height: 40px; margin: 0; padding-inline: 12px; }
+.transaction-history__selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.transaction-history__selection { display: inline-flex; align-items: center; gap: 6px; color: #526157; font-size: 11px; cursor: pointer; }
+.transaction-history__checkbox { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; accent-color: var(--leaf); }
 .transaction-history__reset { display: inline-grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #d8ded6; border-radius: 8px; color: #647168; background: #fffefa; cursor: pointer; }
 .transaction-history__reset:hover:not(:disabled) { border-color: #aab9ad; color: var(--forest); background: #f5f8f3; }
 .transaction-history__reset:disabled { cursor: wait; opacity: .6; }
 .transaction-history__error { margin: 12px 0 0; }
 .transaction-history__status { display: flex; min-height: 130px; align-items: center; justify-content: center; gap: 9px; color: #718077; font-size: 11px; }
 .transaction-history__list { display: grid; margin: 17px 0 0; padding: 0; border-top: 1px solid #eef0eb; list-style: none; }
-.transaction-history__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 12px; min-width: 0; padding: 13px 4px; border-bottom: 1px solid #eef0eb; }
+.transaction-history__row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto minmax(116px, auto) 106px; align-items: center; gap: 12px; min-width: 0; padding: 13px 0; border-bottom: 1px solid #eef0eb; }
 .transaction-history__details { display: grid; min-width: 0; gap: 5px; }
 .transaction-history__details strong { overflow: hidden; color: #34473b; font-size: 11px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
 .transaction-history__details small { color: #88928a; font-size: 9px; }
-.transaction-history__badges { display: grid; justify-items: start; gap: 5px; }
+.transaction-history__badges { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .transaction-history__type { padding: 5px 8px; border-radius: 999px; font-size: 9px; font-weight: 650; white-space: nowrap; }
 .transaction-history__type--income { color: #397553; background: #eaf2e9; }
 .transaction-history__type--expense { color: #9f6337; background: #f8efe5; }
@@ -471,6 +474,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .transaction-history__pagination-controls button { display: inline-flex; min-height: 34px; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid #d8ded6; border-radius: 7px; color: #536157; background: #fffefa; font-size: 10px; cursor: pointer; }
 .transaction-history__pagination-controls button:hover:not(:disabled) { border-color: #aab9ad; color: var(--forest); background: #f5f8f3; }
 .transaction-history__pagination-controls button:disabled { cursor: not-allowed; opacity: .5; }
+.recurrence-panel__run { min-height: 40px; margin: 0; white-space: nowrap; }
+.recurrence-panel__create { margin: 0; }
+.recurrence-panel__toggle { min-height: 34px; flex: 0 0 auto; margin-left: auto; padding: 0 11px; border: 1px solid #d8ded6; border-radius: 8px; color: #536157; background: #fffefa; font-size: 10px; font-weight: 650; cursor: pointer; transition: color 150ms ease, border-color 150ms ease, background 150ms ease; }
+.recurrence-panel__toggle:hover:not(:disabled) { border-color: #aab9ad; color: var(--forest); background: #f5f8f3; }
+.recurrence-panel__toggle:disabled { cursor: wait; opacity: .6; }
+.fiscal-calendar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.fiscal-calendar__actions .dashboard-submit { min-height: 42px; margin: 0; }
+.fiscal-calendar__select { min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid #d9dfd7; border-radius: 8px; color: #304338; background: #fffefa; font: inherit; font-size: 12px; }
+.fiscal-calendar__select:focus { border-color: var(--leaf); outline: 3px solid rgb(57 117 83 / 12%); }
+.fiscal-calendar__regime { width: auto; }
+.fiscal-calendar__status { width: auto; margin-left: auto; }
 .dashboard-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e6df; color: #909990; font-size: 9px; text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
@@ -600,12 +614,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .transaction-history__search { grid-column: 1 / -1; }
   .transaction-history__actions { grid-column: 1 / -1; }
   .transaction-history__apply { flex: 1; }
-  .transaction-history__row { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; padding: 12px 2px; }
-  .transaction-history__details { grid-column: 1 / -1; }
-  .transaction-history__badges { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; }
-  .transaction-history__row-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .transaction-history__row { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 7px 10px; padding: 12px 0; }
+  .transaction-history__details { grid-column: 2; grid-row: 1; }
+  .transaction-history__badges { grid-column: 2; grid-row: 2; }
+  .transaction-history__row-actions { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
   .transaction-history__row-actions-placeholder { display: none; }
-  .transaction-history__amount { min-width: 0; }
+  .transaction-history__amount { grid-column: 3; grid-row: 2; min-width: 0; }
+  .fiscal-calendar__status { margin-left: auto; }
   .transaction-history__pagination { align-items: flex-start; flex-direction: column; }
   .transaction-history__pagination-controls { width: 100%; justify-content: space-between; }
 }
@@ -696,10 +711,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .counterparty-selector__add { display: inline-flex; min-height: 34px; justify-self: start; align-items: center; gap: 7px; padding: 0 10px; border: 1px solid #d7e1d7; border-radius: 7px; color: #3c6f4d; background: #f6faf5; font-size: 10px; font-weight: 680; cursor: pointer; }
 .counterparty-selector__add:hover:not(:disabled) { border-color: #a9c2ad; background: #edf5ec; }
 .counterparty-selector__add:disabled { cursor: wait; opacity: .6; }
+.counterparty-selector__registry-review { display: grid; justify-items: start; gap: 9px; }
+.counterparty-selector__registry-summary { display: grid; min-width: 0; gap: 8px; padding: 12px; border: 1px solid #e1e8df; border-radius: 8px; color: #526157; background: #f8faf6; font-size: 10px; line-height: 1.55; }
+.counterparty-selector__registry-summary strong { color: #34473b; font-size: 11px; }
+.counterparty-selector__registry-summary span, .counterparty-selector__registry-summary small { overflow-wrap: anywhere; }
+.counterparty-selector__registry-summary small { color: #78847a; font-size: 9px; line-height: 1.55; }
+.counterparty-selector__registry-confirmation { display: inline-flex; align-items: flex-start; gap: 8px; margin-top: 2px; color: #42564a; font-size: 10px; line-height: 1.5; cursor: pointer; }
+.counterparty-selector__registry-confirmation input { width: 16px; height: 16px; min-width: 16px; min-height: 16px; flex: 0 0 16px; margin: 1px 0 0; padding: 0; accent-color: var(--leaf); }
 .counterparty-selector__create { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(140px, .8fr); align-items: end; gap: 9px; padding: 12px; border: 1px solid #e1e8df; border-radius: 8px; background: #f8faf6; }
 .counterparty-selector__buttons { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: 8px; }
 .counterparty-selector__buttons .dashboard-submit { min-height: 38px; margin: 0; padding: 0 11px; font-size: 10px; }
 .counterparty-selector__buttons .transaction-history__reset { min-height: 36px; padding: 0 10px; }
+.counterparty-selector__buttons .counterparty-selector__cancel { display: inline-flex; width: auto; height: auto; min-width: 78px; align-items: center; justify-content: center; padding: 0 13px; white-space: nowrap; }
 .counterparty-selector__error { margin: 0; }
 .counterparty-selector__privacy { color: #879188; font-size: 9px; line-height: 1.5; }
 @media (max-width: 720px) {

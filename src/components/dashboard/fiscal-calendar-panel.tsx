@@ -139,8 +139,8 @@ export function FiscalCalendarPanel() {
         <div className="dashboard-metric"><span className="dashboard-metric__label">Atrasadas</span><strong className="dashboard-metric__value">{summary.overdue}</strong></div>
         <div className="dashboard-metric"><span className="dashboard-metric__label">Próximas</span><strong className="dashboard-metric__value">{summary.dueSoon}</strong></div>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <select className="dashboard-field" style={{ minHeight: 38, width: 'auto' }} value={regime} onChange={(event) => setRegime(event.target.value as typeof regime)} aria-label="Regime do calendário"><option value="MEI">MEI</option><option value="SIMPLES_ME_EPP">Simples ME/EPP</option></select>
+      <div className="fiscal-calendar__actions">
+        <select className="fiscal-calendar__select fiscal-calendar__regime" value={regime} onChange={(event) => setRegime(event.target.value as typeof regime)} aria-label="Regime do calendário"><option value="MEI">MEI</option><option value="SIMPLES_ME_EPP">Simples ME/EPP</option></select>
         <button className="dashboard-submit" type="button" onClick={() => void generate()} disabled={working}><WandSparkles size={14} /> Gerar padrão</button>
         <button className="dashboard-submit" type="button" onClick={() => void exportFile('csv')} disabled={working}><Download size={14} /> CSV</button>
         <button className="dashboard-submit" type="button" onClick={() => void exportFile('pdf')} disabled={working}><Download size={14} /> PDF</button>
@@ -157,8 +157,8 @@ export function FiscalCalendarPanel() {
           {items.map((item) => <li className="recent-row" key={item.id} style={{ borderLeft: item.isOverdue ? '3px solid var(--danger)' : item.daysUntilDue >= 0 && item.daysUntilDue <= 7 ? '3px solid var(--copper)' : undefined, paddingLeft: 10 }}>
             <span className="recent-row__mark recent-row__mark--income" aria-hidden="true"><CalendarDays size={15} /></span>
             <span className="recent-row__details"><strong>{item.title}</strong><small>{formatDate(item.dueAt)} · {item.kind} · {item.isOverdue ? 'Em atraso' : item.daysUntilDue <= 7 && item.daysUntilDue >= 0 ? `Em ${item.daysUntilDue} dia(s)` : label(item.status)}</small></span>
-            <select value={item.status} onChange={(event) => void changeStatus(item, event.target.value as Status)} disabled={working} aria-label={`Situação de ${item.title}`}><option value="PENDING">Pendente</option><option value="DONE">Concluída</option><option value="DISMISSED">Dispensada</option></select>
             {item.status === 'DONE' ? <Check size={15} aria-label="Concluída" /> : null}
+            <select className="fiscal-calendar__select fiscal-calendar__status" value={item.status} onChange={(event) => void changeStatus(item, event.target.value as Status)} disabled={working} aria-label={`Situação de ${item.title}`}><option value="PENDING">Pendente</option><option value="DONE">Concluída</option><option value="DISMISSED">Dispensada</option></select>
           </li>)}
         </ul>
       )}

@@ -271,7 +271,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
                   {registryPreview.tradeName ? <span>Nome fantasia: {registryPreview.tradeName}</span> : null}
                   <small>O nome sugerido pode ser ajustado antes de confirmar o cadastro.</small>
                   <small>O servidor consultará novamente este CNPJ ao salvar. Endereço e contatos não são coletados.</small>
-                  <label>
+                  <label className="counterparty-selector__registry-confirmation">
                     <input type="checkbox" checked={registryConfirmed} onChange={(event) => setRegistryConfirmed(event.target.checked)} disabled={saving} />
                     Confirmo que revisei os dados cadastrais retornados.
                   </label>
@@ -291,7 +291,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
               {saving ? <LoaderCircle className="spinner" size={15} /> : <Plus size={15} aria-hidden="true" />}
               {saving ? 'Salvando…' : 'Salvar cadastro'}
             </button>
-            <button className="transaction-history__reset" type="button" onClick={() => { setAdding(false); setError(''); }} disabled={saving}>Cancelar</button>
+            <button className="transaction-history__reset counterparty-selector__cancel" type="button" onClick={() => { setAdding(false); setError(''); }} disabled={saving}>Cancelar</button>
           </div>
         </div>
       ) : null}
