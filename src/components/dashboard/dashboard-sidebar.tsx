@@ -82,8 +82,8 @@ export function DashboardSidebar({ activeSection, isOpen, isCollapsed, showTrans
 
   return (
     <>
-      {isOpen ? <button className="dashboard-sidebar__scrim" type="button" onClick={onClose} aria-label="Fechar menu de navegação" /> : null}
-      <aside id="dashboard-sidebar" className={`dashboard-sidebar${isOpen ? ' dashboard-sidebar--open' : ''}${isCollapsed ? ' dashboard-sidebar--collapsed' : ''}`} aria-label="Navegação principal">
+      <button className={`dashboard-sidebar__scrim${isOpen ? ' dashboard-sidebar__scrim--open' : ''}`} type="button" onClick={onClose} aria-label="Fechar menu de navegação" aria-hidden={!isOpen} tabIndex={isOpen ? 0 : -1} />
+      <aside id="dashboard-sidebar" className={`dashboard-sidebar${isOpen ? ' dashboard-sidebar--open' : ''}${isCollapsed ? ' dashboard-sidebar--collapsed' : ''}`} aria-label="Navegação principal" aria-hidden={isCollapsed || undefined}>
         <div className="dashboard-sidebar__brand">
           <span className="dashboard-sidebar__brand-mark" aria-hidden="true"><Wallet size={20} /></span>
           <span className="dashboard-sidebar__brand-copy"><strong>GFT Inteligente</strong><small>Gestão financeira</small></span>

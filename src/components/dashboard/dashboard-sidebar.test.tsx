@@ -41,14 +41,15 @@ describe('DashboardSidebar', () => {
 
     const collapseButton = screen.getByRole('button', { name: 'Fechar menu lateral' });
     expect(collapseButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Fechar menu de navegação', hidden: true })).toHaveAttribute('aria-hidden', 'false');
     await user.click(collapseButton);
     collapsed = true;
     view.rerender(<DashboardSidebar activeSection="visao-geral" isOpen isCollapsed={collapsed} showTransactionForm onNavigate={() => undefined} onClose={() => undefined} onToggleCollapsed={onToggleCollapsed} />);
     expect(onToggleCollapsed).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'Abrir menu lateral' })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('complementary', { name: 'Navegação principal' })).toHaveClass('dashboard-sidebar--collapsed');
+    expect(screen.getByRole('button', { name: 'Abrir menu lateral', hidden: true })).toHaveAttribute('aria-expanded', 'false');
+    expect(view.container.querySelector('[aria-label="Navegação principal"]')).toHaveClass('dashboard-sidebar--collapsed');
 
-    await user.click(screen.getByRole('button', { name: 'Abrir menu lateral' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir menu lateral', hidden: true }));
     collapsed = false;
     view.rerender(<DashboardSidebar activeSection="visao-geral" isOpen isCollapsed={collapsed} showTransactionForm onNavigate={() => undefined} onClose={() => undefined} onToggleCollapsed={onToggleCollapsed} />);
     expect(screen.getByRole('button', { name: 'Fechar menu lateral' })).toHaveAttribute('aria-expanded', 'true');

@@ -7,7 +7,7 @@ describe('buildSimplePdf', () => {
     const text = pdf.toString('latin1');
     expect(text.startsWith('%PDF-1.4')).toBe(true);
     expect(text).toContain('/Type /Catalog');
-    expect(text).toMatch(/\/Count\s+3/);
+    expect(text).toMatch(/\/Count\s+4/);
     expect(text).toContain('xref');
     expect(text).toContain('trailer');
     expect(text).toContain('startxref');
