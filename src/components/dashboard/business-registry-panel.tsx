@@ -113,7 +113,7 @@ export function BusinessRegistryPanel({ canManageProfile }: BusinessRegistryPane
   const displayedRecord = record ?? savedProfile;
 
   return (
-    <section className="dashboard-panel registry-panel" aria-labelledby="registry-title">
+    <section id="cadastro-empresarial" className="dashboard-panel registry-panel" aria-labelledby="registry-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">CADASTRO EMPRESARIAL</p>

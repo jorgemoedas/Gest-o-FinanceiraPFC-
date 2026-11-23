@@ -39,7 +39,7 @@ export function AnalyticsPanel({ months = 6, projectionMonths = 3 }: AnalyticsQu
 
   const empty = report !== null && report.monthly.every((item) => item.transactionCount === 0);
   return (
-    <section className="dashboard-panel dashboard-panel--analytics" aria-labelledby="analytics-title">
+    <section id="analises" className="dashboard-panel dashboard-panel--analytics" aria-labelledby="analytics-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">ANÁLISE FINANCEIRA</p>

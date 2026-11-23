@@ -69,7 +69,7 @@ export function TransactionForm({ onSubmitAction }: { onSubmitAction: (input: Tr
   }
 
   return (
-    <section className="dashboard-panel dashboard-panel--form" aria-labelledby="transaction-form-title">
+    <section id="novo-lancamento" className="dashboard-panel dashboard-panel--form" aria-labelledby="transaction-form-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">REGISTRO</p>

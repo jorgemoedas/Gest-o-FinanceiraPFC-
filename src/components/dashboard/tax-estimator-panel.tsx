@@ -91,7 +91,7 @@ export function TaxEstimatorPanel() {
   }
 
   return (
-    <section className="dashboard-panel tax-panel" aria-labelledby="tax-estimator-title">
+    <section id="estimativa-tributaria" className="dashboard-panel tax-panel" aria-labelledby="tax-estimator-title">
       <div className="tax-panel__heading">
         <div>
           <p className="tax-panel__kicker">IMPOSTOS · ESTIMATIVA EDUCATIVA</p>

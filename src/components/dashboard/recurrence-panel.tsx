@@ -115,7 +115,7 @@ export function RecurrencePanel({ onChangedAction }: Props) {
   const categories = type === 'INCOME' ? incomeCategories : expenseCategories;
 
   return (
-    <section className="dashboard-panel recurrence-panel" aria-labelledby="recurrence-title">
+    <section id="recorrencias" className="dashboard-panel recurrence-panel" aria-labelledby="recurrence-title">
       <div className="dashboard-panel__heading">
         <div><p className="dashboard-panel__kicker">AUTOMAÇÕES</p><h2 id="recurrence-title">Recorrências financeiras</h2></div>
         <button className="dashboard-submit recurrence-panel__run" type="button" onClick={() => void runDue()} disabled={loading || saving || running} aria-label="Materializar pendências">

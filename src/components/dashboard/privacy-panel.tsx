@@ -50,7 +50,7 @@ export function PrivacyPanel() {
   }
 
   return (
-    <section className="dashboard-panel privacy-panel" aria-labelledby="privacy-panel-title">
+    <section id="privacidade-conta" className="dashboard-panel privacy-panel" aria-labelledby="privacy-panel-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">CONTROLE DOS SEUS DADOS</p>
@@ -67,7 +67,7 @@ export function PrivacyPanel() {
         <div className="privacy-panel__erase">
           <label className="dashboard-field" htmlFor="privacy-confirmation">Para eliminar, digite exatamente “{CONFIRMATION}”</label>
           <div className="privacy-panel__erase-row">
-            <input id="privacy-confirmation" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} maxLength={40} placeholder={CONFIRMATION} disabled={loadingExport || loadingErase} />
+            <input className="privacy-panel__confirmation" id="privacy-confirmation" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} maxLength={40} placeholder={CONFIRMATION} disabled={loadingExport || loadingErase} />
             <button className="dashboard-submit dashboard-submit--danger" type="button" onClick={handleErase} disabled={loadingExport || loadingErase || confirmation !== CONFIRMATION}>
               {loadingErase ? <LoaderCircle size={15} className="spinner" /> : <Trash2 size={15} />}
               {loadingErase ? 'Eliminando…' : 'Eliminar dados'}

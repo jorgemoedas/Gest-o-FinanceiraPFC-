@@ -124,7 +124,7 @@ export function FiscalCalendarPanel() {
   }
 
   return (
-    <section className="dashboard-panel" aria-labelledby="fiscal-calendar-title">
+    <section id="calendario-fiscal" className="dashboard-panel" aria-labelledby="fiscal-calendar-title">
       <div className="dashboard-panel__heading">
         <div><p className="dashboard-panel__kicker">OBRIGAÇÕES</p><h2 id="fiscal-calendar-title"><CalendarDays size={17} aria-hidden="true" /> Calendário fiscal</h2></div>
         <button className="dashboard-refresh" type="button" onClick={() => void load()} disabled={loading || working} aria-label="Atualizar calendário">{loading ? <LoaderCircle className="spinner" size={16} /> : <RefreshCw size={15} />}</button>

@@ -28,7 +28,7 @@ export function InsightsPanel({ months, transactionCount }: { months: 3 | 6 | 12
   }
 
   return (
-    <section className="dashboard-panel dashboard-panel--insights" aria-labelledby="insights-title">
+    <section id="insights" className="dashboard-panel dashboard-panel--insights" aria-labelledby="insights-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">LEITURA ASSISTIDA</p>

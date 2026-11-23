@@ -196,7 +196,7 @@ export function TransactionHistory({
   const selectedItems = eligibleItems.filter((item) => selectedIds.includes(item.id));
 
   return (
-    <section className="dashboard-panel transaction-history" aria-labelledby="transaction-history-title">
+    <section id="movimentacoes" className="dashboard-panel transaction-history" aria-labelledby="transaction-history-title">
       <div className="dashboard-panel__heading">
         <div>
           <p className="dashboard-panel__kicker">MOVIMENTAÇÕES</p>
