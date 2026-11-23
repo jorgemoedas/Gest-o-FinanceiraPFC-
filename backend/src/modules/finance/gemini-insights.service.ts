@@ -1,4 +1,5 @@
 /* eslint-disable sonarjs/cognitive-complexity, sonarjs/cyclomatic-complexity */
+// Gera insights a partir de métricas agregadas, com limites, auditoria e fallback.
 import {
   BadGatewayException,
   Inject,
@@ -132,6 +133,7 @@ export class GeminiInsightsService {
     return Number.isFinite(value) && value > 0 ? value : fallback;
   }
 
+  // Evita chamadas sem dados e registra sucesso ou falha da integração.
   async create(principal: AuthPrincipal, months: number) {
     const dashboard = await this.finance.getDashboard(principal, months);
     if (dashboard.summary.transactionCount === 0) {
@@ -197,6 +199,7 @@ export class GeminiInsightsService {
     });
   }
 
+  // Tenta modelos e formatos alternativos dentro do disjuntor.
   private async requestWithFallback(apiKey: string, analysisInput: string, model: string): Promise<GeminiRequestResult> {
     const candidates = this.buildCandidates(model);
     let lastError: unknown;

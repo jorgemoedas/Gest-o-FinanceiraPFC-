@@ -21,6 +21,7 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService
   ) {}
 
+  // Cadastro e login têm limites próprios contra tentativas automatizadas.
   @Public()
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })

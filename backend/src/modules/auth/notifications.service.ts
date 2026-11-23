@@ -1,3 +1,4 @@
+// Envia links de redefinição por Resend ou SMTP conforme a configuração.
 import { Inject, Injectable, LoggerService, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JSON_LOGGER, createJsonLogger } from '../../common/observability/logger';
@@ -62,6 +63,7 @@ export class SmtpPasswordResetNotifier implements PasswordResetNotifier, OnModul
     return { configured: this.isConfigured(), missing: [...this.missing] };
   }
 
+  // Monta uma mensagem de uso único com validade limitada.
   async send(input: { email: string; token: string; expiresAt: Date }): Promise<void> {
     if (!this.appUrl) {
       throw new Error('Nenhum canal de entrega de redefinição de senha está configurado.');

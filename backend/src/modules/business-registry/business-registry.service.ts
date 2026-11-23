@@ -1,3 +1,4 @@
+// Consulta CNPJ com cache, quota, disjuntor e registro de cada resultado.
 import {
   BadGatewayException,
   BadRequestException,
@@ -164,6 +165,7 @@ export class BusinessRegistryService {
     this.quotaRequests += 1;
   }
 
+  // Valida, consulta ou reaproveita o CNPJ e audita o resultado.
   async lookup(input: string, principal: AuthPrincipal): Promise<BusinessRegistryRecord> {
     const cnpj = normalizeCnpj(input);
     if (!isValidCnpj(cnpj)) throw new BadRequestException('Informe um CNPJ válido de 14 caracteres.');

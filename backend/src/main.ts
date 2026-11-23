@@ -1,3 +1,4 @@
+// Inicializa a API com segurança HTTP, origem controlada e validação de entrada.
 import 'reflect-metadata';
 import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -38,6 +39,7 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
     credentials: false
   });
+  // Rejeita campos desconhecidos antes de chegar aos controladores.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

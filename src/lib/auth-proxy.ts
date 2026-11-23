@@ -1,3 +1,4 @@
+// BFF que valida a origem e encaminha a autenticação com cookies protegidos.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,6 +33,7 @@ function firstHeaderValue(request: NextRequest, name: string): string | undefine
   return request.headers.get(name)?.split(',')[0]?.trim();
 }
 
+// Aceita mutações somente quando a origem pública é confiável.
 export function isSameOriginMutation(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   if (!origin) return false;
@@ -115,6 +117,7 @@ export function authApiUrl(path: string): string | null {
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
+// Encaminha a chamada ao NestJS mantendo a correlação da requisição.
 export async function requestNest(
   path: string,
   init: RequestInit = {}

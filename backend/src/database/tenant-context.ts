@@ -1,3 +1,4 @@
+// Restringe cada transação ao papel da aplicação e ao tenant autenticado.
 import type { Prisma } from '../generated/prisma/client';
 import type { AuthPrincipal } from '../common/auth-principal';
 
@@ -21,6 +22,7 @@ export async function enterRestrictedRole(tx: Prisma.TransactionClient): Promise
 
 
 
+// Define empresa e usuário para as políticas de segurança da sessão.
 export async function setTenantContext(
   tx: Prisma.TransactionClient,
   identity: TenantIdentity

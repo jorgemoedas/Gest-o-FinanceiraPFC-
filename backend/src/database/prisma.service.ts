@@ -1,3 +1,4 @@
+// Abre a conexão PostgreSQL com pool e encerra o cliente no desligamento.
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -29,6 +30,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     super({ adapter });
   }
 
+  // Conecta ao banco antes de a aplicação aceitar requisições.
   async onModuleInit(): Promise<void> {
     await this.$connect();
   }

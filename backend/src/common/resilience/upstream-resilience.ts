@@ -1,3 +1,4 @@
+// Controla tentativas, abertura do disjuntor e uma sondagem de recuperação.
 export class CircuitOpenError extends Error {
   constructor() {
     super('upstream circuit open');
@@ -19,6 +20,7 @@ export class UpstreamResilience {
 
   constructor(private readonly options: ResilienceOptions) {}
 
+  // Bloqueia chamadas durante a janela aberta e libera uma tentativa de teste.
   async execute<T>(operation: (attempt: number) => Promise<T>, shouldRetry: (error: unknown) => boolean, countsAsFailure: (error: unknown) => boolean): Promise<T> {
     const halfOpen = this.claimCircuit();
 

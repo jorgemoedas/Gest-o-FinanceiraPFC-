@@ -1,3 +1,4 @@
+// Grava eventos de auditoria dentro do tenant correto.
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../database/prisma.service';
@@ -17,6 +18,7 @@ export interface AuditWriteInput {
 export class AuditLogWriter {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Registra a ação em uma transação curta e rastreável.
   async write(input: AuditWriteInput): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await setTenantContext(tx, { userId: input.actorUserId, companyId: input.companyId });

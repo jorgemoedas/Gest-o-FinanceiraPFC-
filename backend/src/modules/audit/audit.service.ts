@@ -1,3 +1,4 @@
+// Consulta a trilha de auditoria com paginação, período e ação filtrada.
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuthPrincipal } from '../../common/auth-principal';
@@ -16,6 +17,7 @@ function dateFilter(query: AuditQueryDto): Prisma.DateTimeFilter {
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Aplica o contexto da empresa antes de ler os eventos.
   async list(principal: AuthPrincipal, query: AuditQueryDto) {
     const createdAt = dateFilter(query);
 

@@ -1,3 +1,4 @@
+// Aplica as regras de lançamentos, saldos, vínculos e ajustes financeiros.
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CounterpartyRole, FinanceAdjustmentKind, FinanceCategory, FinanceEntryType, FinanceTransactionStatus, Prisma } from '../../generated/prisma/client';
 import { AuthPrincipal } from '../../common/auth-principal';
@@ -381,6 +382,7 @@ function listWhere(
 export class FinanceService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Valida categoria e contraparte antes de gravar o lançamento.
   async createTransaction(principal: AuthPrincipal, input: Required<Pick<TransactionInput, 'type' | 'category' | 'description' | 'amount' | 'occurredAt'>> & TransactionInput) {
     if (!CATEGORIES_BY_TYPE[input.type].includes(input.category)) {
       throw new BadRequestException(CATEGORY_MISMATCH_MESSAGE);
@@ -476,6 +478,7 @@ export class FinanceService {
     return publicTransaction(updated);
   }
 
+  // Cancela pendências ou cria um estorno imutável para lançamentos pagos.
   async cancelTransaction(principal: AuthPrincipal, id: string) {
     return this.prisma.$transaction((tx) => this.cancelTransactionInTransaction(tx, principal, id));
   }
@@ -540,6 +543,7 @@ export class FinanceService {
     });
   }
 
+  // Registra a devolução em uma nova linha, sem apagar o histórico original.
   async refundTransaction(principal: AuthPrincipal, id: string) {
     try {
       return await this.prisma.$transaction(async (tx) => {

@@ -1,3 +1,4 @@
+// Reúne os módulos da API e aplica o limite padrão de requisições.
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
@@ -26,6 +27,7 @@ import { SecretsModule } from './common/secrets/secrets.module';
 
 
 
+    // O limite global vale para rotas sem uma regra mais específica.
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 60 }] }),
     PrismaModule,
     AuthModule,

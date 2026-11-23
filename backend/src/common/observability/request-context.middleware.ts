@@ -1,3 +1,4 @@
+// Mantém o identificador da requisição disponível durante todo o processamento.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
@@ -30,6 +31,7 @@ export function currentCorrelationId(): string | undefined {
 }
 
 @Injectable()
+// Reaproveita um identificador válido ou cria um novo para a resposta.
 export class RequestContextMiddleware implements NestMiddleware {
   use(request: RequestWithId, response: Response, next: NextFunction): void {
     const correlationId = requestIdFromHeader(request) ?? randomUUID();

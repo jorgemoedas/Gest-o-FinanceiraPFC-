@@ -1,3 +1,4 @@
+// Calcula Simples Nacional e MEI com precisão decimal e arredondamento explícito.
 import { BadRequestException, Injectable } from '@nestjs/common';
 import Decimal from 'decimal.js';
 
@@ -158,6 +159,7 @@ function validateMeiInput(input: CalculateMeiInput): void {
 
 @Injectable()
 export class FiscalCalculationService {
+  // Seleciona a faixa e arredonda apenas o imposto mensal.
   calculateSimples(input: CalculateSimplesInput): SimplesCalculationResult {
     if (!input || !Object.prototype.hasOwnProperty.call(SIMPLES_TABLES, input.annex)) {
       throw new BadRequestException('O anexo deve ser I, II, III, IV ou V.');
@@ -207,6 +209,7 @@ export class FiscalCalculationService {
     return this.calculateSimples(input);
   }
 
+  // Calcula o DAS fixo e o limite anual do MEI.
   calculateMei(input: CalculateMeiInput): MeiCalculationResult {
     validateMeiInput(input);
     const activity = input.activity ?? 'GENERAL';

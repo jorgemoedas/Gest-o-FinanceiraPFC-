@@ -1,3 +1,4 @@
+// Coordena cadastro, login e o ciclo de vida dos tokens de sessão.
 import {
   BadRequestException,
   ConflictException,
@@ -42,6 +43,7 @@ export class AuthService {
     private readonly config: ConfigService
   ) {}
 
+  // Registra empresa, vínculo, aceite dos documentos e a primeira sessão.
   async register(input: RegisterDto): Promise<AuthResponse> {
     this.assertPasswordLength(input.password);
     this.assertCurrentDocumentAcceptance(input);
@@ -166,6 +168,7 @@ export class AuthService {
     );
   }
 
+  // Faz a rotação do refresh token e revoga a família quando há reutilização.
   async refresh(rawToken: string): Promise<AuthResponse> {
     if (!rawToken || rawToken.length > 256) throw new UnauthorizedException('Sessão de renovação inválida.');
     const oldHash = this.hashRefreshToken(rawToken);

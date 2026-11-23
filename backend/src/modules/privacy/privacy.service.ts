@@ -1,3 +1,4 @@
+// Exporta dados do titular e anonimiza a conta sem remover registros obrigatórios.
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { CompanyRole, UserStatus } from '../../generated/prisma/client';
@@ -69,6 +70,7 @@ async function recordPrivacyExport(tx: Prisma.TransactionClient, principal: Auth
 export class PrivacyService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Exporta os dados dentro de uma transação com o tenant definido.
   async exportData(principal: AuthPrincipal): Promise<PrivacyExport> {
     const generatedAt = new Date().toISOString();
     return this.prisma.$transaction(async (tx) => {
@@ -79,6 +81,7 @@ export class PrivacyService {
     });
   }
 
+  // Suspende o usuário, invalida credenciais e preserva os registros exigidos.
   async eraseData(principal: AuthPrincipal, input: { confirmation: string }): Promise<PrivacyEraseResult> {
     return this.prisma.$transaction(async (tx) => {
       await setTenantContext(tx, principal);
