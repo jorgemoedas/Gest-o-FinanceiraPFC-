@@ -220,8 +220,10 @@ export class CompanyProfileService {
           if (!updated) throw new ConflictException('O perfil foi alterado por outra solicitação. Atualize a página e tente novamente.');
           profile = updated;
         } else {
-          profile = await transaction.companyProfile.create({
-            data: { companyId: principal.companyId, ...data, version: 1 }
+          profile = await transaction.companyProfile.upsert({
+            where: { companyId: principal.companyId },
+            create: { companyId: principal.companyId, ...data, version: 1 },
+            update: { ...data, version: { increment: 1 } }
           });
         }
 

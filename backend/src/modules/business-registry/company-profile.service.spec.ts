@@ -66,6 +66,7 @@ const transaction = {
   companyProfile: {
     findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    upsert: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     updateMany: jest.fn<(...args: unknown[]) => Promise<unknown>>()
   },
   auditLog: { create: jest.fn<(...args: unknown[]) => Promise<unknown>>() }
@@ -118,7 +119,7 @@ describe('CompanyProfileService', () => {
   it('creates the profile and writes its masked before/after audit in one transaction', async () => {
     registryMock.lookup.mockResolvedValue(record);
     transaction.companyProfile.findUnique.mockResolvedValue(null);
-    transaction.companyProfile.create.mockResolvedValue(storedProfile());
+    transaction.companyProfile.upsert.mockResolvedValue(storedProfile());
     transaction.auditLog.create.mockResolvedValue({});
 
     await expect(service.saveForCompany(record.cnpj, principal)).resolves.toMatchObject({
@@ -129,8 +130,10 @@ describe('CompanyProfileService', () => {
 
     expect(registryMock.lookup).toHaveBeenCalledWith(record.cnpj, principal);
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
-    expect(transaction.companyProfile.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ companyId: principal.companyId, cnpj: record.cnpj, version: 1 })
+    expect(transaction.companyProfile.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { companyId: principal.companyId },
+      create: expect.objectContaining({ companyId: principal.companyId, cnpj: record.cnpj, version: 1 }),
+      update: expect.objectContaining({ cnpj: record.cnpj, version: { increment: 1 } })
     }));
     expect(transaction.companyProfile.updateMany).not.toHaveBeenCalled();
     expect(transaction.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({
@@ -149,6 +152,23 @@ describe('CompanyProfileService', () => {
         })
       })
     }));
+  });
+
+  it('converges concurrent first saves through the company upsert', async () => {
+    const persistedByTheOtherRequest = storedProfile({ version: 2 });
+    registryMock.lookup.mockResolvedValue(record);
+    transaction.companyProfile.findUnique.mockResolvedValue(null);
+    transaction.companyProfile.upsert.mockResolvedValue(persistedByTheOtherRequest);
+    transaction.auditLog.create.mockResolvedValue({});
+
+    await expect(service.saveForCompany(record.cnpj, principal)).resolves.toMatchObject({
+      cnpj: record.cnpj,
+      legalName: record.legalName
+    });
+
+    expect(transaction.companyProfile.upsert).toHaveBeenCalledTimes(1);
+    expect(transaction.companyProfile.create).not.toHaveBeenCalled();
+    expect(transaction.auditLog.create).toHaveBeenCalledTimes(1);
   });
 
   it('increments the version and records before/after snapshots when refreshing a profile', async () => {
@@ -206,7 +226,7 @@ describe('CompanyProfileService', () => {
   it('maps a unique CNPJ or concurrent profile conflict to a safe conflict response', async () => {
     registryMock.lookup.mockResolvedValue(record);
     transaction.companyProfile.findUnique.mockResolvedValue(null);
-    transaction.companyProfile.create.mockRejectedValue({ code: 'P2002', meta: { target: ['cnpj'] } });
+    transaction.companyProfile.upsert.mockRejectedValue({ code: 'P2002', meta: { target: ['cnpj'] } });
 
     await expect(service.saveForCompany(record.cnpj, principal)).rejects.toBeInstanceOf(ConflictException);
     expect(transaction.auditLog.create).not.toHaveBeenCalled();
