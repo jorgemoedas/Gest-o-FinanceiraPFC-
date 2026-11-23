@@ -44,7 +44,7 @@ export function InsightsPanel({ months, transactionCount }: { months: 3 | 6 | 12
         {loading ? 'Analisando métricas…' : result ? 'Gerar nova leitura' : 'Analisar este período'}
       </button>
       {transactionCount === 0 ? <p className="insights-empty">Registre lançamentos antes de solicitar uma análise.</p> : null}
-      <p className="insights-disclaimer">O texto é gerado por IA com métricas agregadas; confira os dados antes de tomar decisões.</p>
+      <p className="insights-disclaimer">Os insights usam métricas agregadas e a API Google Gemini; confira os dados antes de tomar decisões.</p>
     </section>
   );
 }

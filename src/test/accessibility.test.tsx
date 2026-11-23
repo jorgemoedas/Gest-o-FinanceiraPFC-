@@ -100,13 +100,15 @@ vi.mock('@/features/finance/finance-client', () => ({
 }));
 
 vi.mock('@/features/business-registry/business-registry-client', () => ({
+  getCompanyProfile: vi.fn().mockResolvedValue(null),
   lookupBusinessRegistry: vi.fn().mockResolvedValue({
     cnpj: '12345678000195',
     legalName: 'Empresa Exemplo LTDA',
     tradeName: 'Empresa Exemplo',
     status: 'ATIVA'
   }),
-  normalizeCnpjInput: (value: string) => value.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+  normalizeCnpjInput: (value: string) => value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+  saveCompanyProfile: vi.fn().mockResolvedValue(null)
 }));
 
 vi.mock('@/features/finance/recurrence', () => ({

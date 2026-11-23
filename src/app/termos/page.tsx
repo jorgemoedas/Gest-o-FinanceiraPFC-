@@ -27,9 +27,9 @@ const sections: LegalSection[] = [
     ]
   },
   {
-    heading: '4. Integrações e conteúdo gerado por IA',
+    heading: '4. Integrações e análises automatizadas',
     paragraphs: [
-      'Quando uma consulta de CNPJ for solicitada, o sistema poderá encaminhar esse identificador à ReceitaWS para obter dados cadastrais disponíveis no serviço. Quando a pessoa usuária solicitar insights, o sistema encaminhará à API Gemini somente métricas financeiras agregadas e categorias controladas, sem descrição livre, nome da empresa, e-mail, CNPJ ou identificadores de usuário.' ,
+      'Quando uma consulta de CNPJ for solicitada, o sistema poderá encaminhar esse identificador à ReceitaWS para obter dados cadastrais disponíveis no serviço. Quando a pessoa usuária solicitar insights, o sistema encaminhará à API Google Gemini somente métricas financeiras agregadas e categorias controladas, sem descrição livre, nome da empresa, e-mail, CNPJ ou identificadores de usuário.' ,
       'Os insights são explicações automatizadas de apoio, podem conter limitações e não são recomendação de investimento, parecer contábil, cálculo oficial de tributo ou garantia de resultado. Confira os números no Dashboard e procure profissional habilitado quando necessário.'
     ]
   },

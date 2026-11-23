@@ -21,10 +21,12 @@ import { FiscalCalendarPanel } from './fiscal-calendar-panel';
 import { PrivacyPanel } from './privacy-panel';
 import { RecurrencePanel } from './recurrence-panel';
 import { DashboardSidebar } from './dashboard-sidebar';
+import { CounterpartyDirectoryPanel } from './counterparty-directory-panel';
+import { CompanyAccountPanel } from './company-account-panel';
 import { useRouter } from 'next/navigation';
 
 const periods = [3, 6, 12] as const;
-const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'cadastro-empresarial', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'privacidade-conta'];
+const dashboardSectionIds = ['visao-geral', 'movimentacoes', 'novo-lancamento', 'insights', 'cadastro-empresarial', 'clientes-fornecedores', 'estimativa-tributaria', 'analises', 'recorrencias', 'calendario-fiscal', 'conta-empresa', 'privacidade-conta'];
 
 function isExpiredSession(reason: unknown): boolean {
   return reason instanceof Error && reason.message.toLowerCase().includes('sessão expirou');
@@ -220,6 +222,10 @@ export function FinanceDashboard() {
                 <TransactionHistory refreshKey={refreshKey} canEdit={user?.role !== 'READ_ONLY'} onMutatedAction={refreshFinanceData} />
 
                 <BusinessRegistryPanel canManageProfile={user?.role === 'OWNER' || user?.role === 'ADMIN'} />
+
+                <CounterpartyDirectoryPanel canCreate={user?.role !== 'READ_ONLY'} />
+
+                {user ? <CompanyAccountPanel user={user} /> : null}
 
                 <TaxEstimatorPanel />
 

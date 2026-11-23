@@ -14,7 +14,11 @@ type Props = {
   value: string | null;
   selectedCounterparty?: FinanceCounterparty | null;
   disabled?: boolean;
+  createOnly?: boolean;
+  roleOptions?: CounterpartyRole[];
+  createLabel?: string;
   onChangeAction: (id: string | null) => void;
+  onCreatedAction?: (counterparty: FinanceCounterparty) => void;
 };
 
 const PAGE_SIZE = 100;
@@ -37,8 +41,9 @@ export function resolveCounterpartyRole(entryType: EntryType, choice: RoleChoice
   return choice.entryType === entryType ? choice.role : roleForEntryType(entryType);
 }
 
-export function CounterpartySelector({ entryType, value, selectedCounterparty = null, disabled = false, onChangeAction }: Props) {
+export function CounterpartySelector({ entryType, value, selectedCounterparty = null, disabled = false, createOnly = false, roleOptions, createLabel, onChangeAction, onCreatedAction }: Props) {
   const requiredRole = roleForEntryType(entryType);
+  const availableRoles: CounterpartyRole[] = roleOptions ?? [requiredRole, 'BOTH'];
   const initialItems = selectedCounterparty && (selectedCounterparty.role === requiredRole || selectedCounterparty.role === 'BOTH')
     ? [selectedCounterparty]
     : [];
@@ -47,7 +52,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(createOnly);
   const [name, setName] = useState('');
   const [cnpj, setCnpj] = useState('');
   const [registryPreview, setRegistryPreview] = useState<BusinessRegistryRecord | null>(null);
@@ -87,6 +92,11 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
     setItems(initialItems);
     setPage(1);
     setTotalPages(0);
+    if (createOnly) {
+      setLoading(false);
+      setItems([]);
+      return () => { active = false; };
+    }
     const timer = window.setTimeout(() => {
       const query = search.trim();
       void getFinanceCounterparties({
@@ -112,7 +122,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
         .finally(() => { if (active && requestVersion.current === version) setLoading(false); });
     }, search ? 250 : 0);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [requiredRole, search, selectedCounterparty]);
+  }, [createOnly, requiredRole, search, selectedCounterparty]);
 
   async function loadNextPage() {
     if (loading || loadingMore || page >= totalPages) return;
@@ -203,6 +213,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
       });
       setItems((current) => [...current.filter((item) => item.id !== created.id), created].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
       onChangeAction(created.id);
+      onCreatedAction?.(created);
       setAdding(false);
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível cadastrar o cliente ou fornecedor.');
@@ -213,6 +224,8 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
 
   return (
     <div className="counterparty-selector dashboard-field dashboard-field--wide">
+      {!createOnly ? (
+        <>
       <label className="counterparty-selector__field dashboard-field">
         <span>Buscar por nome</span>
         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Digite parte do nome" disabled={disabled || adding} />
@@ -231,10 +244,14 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
         </button>
       ) : null}
       {!loading && items.length === 0 ? <small className="counterparty-selector__privacy">{search.trim() ? 'Nenhum cadastro corresponde à busca.' : 'Nenhum cliente ou fornecedor cadastrado.'}</small> : null}
-      <button className="counterparty-selector__add" type="button" onClick={openCreate} disabled={disabled || loading || saving || adding} aria-expanded={adding} aria-controls="counterparty-create-panel">
-        {loading ? <LoaderCircle className="spinner" size={15} /> : <UserRoundPlus size={15} aria-hidden="true" />}
-        {requiredRole === 'CUSTOMER' ? 'Cadastrar cliente' : 'Cadastrar fornecedor'}
-      </button>
+        </>
+      ) : null}
+      {!(createOnly && adding) ? (
+        <button className="counterparty-selector__add" type="button" onClick={openCreate} disabled={disabled || loading || saving || adding} aria-expanded={adding} aria-controls="counterparty-create-panel">
+          {loading ? <LoaderCircle className="spinner" size={15} /> : <UserRoundPlus size={15} aria-hidden="true" />}
+          {createLabel ?? (requiredRole === 'CUSTOMER' ? 'Cadastrar cliente' : 'Cadastrar fornecedor')}
+        </button>
+      ) : null}
       {adding ? (
         <div id="counterparty-create-panel" className="counterparty-selector__create" role="region" aria-label="Novo cadastro de cliente ou fornecedor">
           <label className="dashboard-field">
@@ -282,8 +299,7 @@ export function CounterpartySelector({ entryType, value, selectedCounterparty = 
           <label className="dashboard-field">
             <span>Papel</span>
             <select value={role} onChange={(event) => setRoleChoice({ entryType, role: event.target.value as CounterpartyRole })} disabled={saving}>
-              {requiredRole === 'CUSTOMER' ? <option value="CUSTOMER">Cliente</option> : <option value="SUPPLIER">Fornecedor</option>}
-              <option value="BOTH">Cliente e fornecedor</option>
+              {availableRoles.map((option) => <option key={option} value={option}>{roleLabels[option]}</option>)}
             </select>
           </label>
           <div className="counterparty-selector__buttons">

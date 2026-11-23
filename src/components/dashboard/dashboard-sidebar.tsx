@@ -11,6 +11,7 @@ import {
   Plus,
   Repeat,
   ShieldCheck,
+  UsersRound,
   Wallet,
   type LucideIcon
 } from 'lucide-react';
@@ -39,6 +40,7 @@ const groups: SidebarGroup[] = [
     label: 'GESTÃO',
     items: [
       { id: 'cadastro-empresarial', label: 'Cadastro empresarial', icon: Building2 },
+      { id: 'clientes-fornecedores', label: 'Clientes e Fornecedores', icon: UsersRound },
       { id: 'analises', label: 'Análises financeiras', icon: BarChart3 }
     ]
   },
@@ -53,6 +55,7 @@ const groups: SidebarGroup[] = [
   {
     label: 'CONTA',
     items: [
+      { id: 'conta-empresa', label: 'Conta da empresa', icon: Building2 },
       { id: 'privacidade-conta', label: 'Privacidade e conta', icon: ShieldCheck }
     ]
   }
