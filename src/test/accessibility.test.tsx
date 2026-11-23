@@ -179,7 +179,7 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
 
   it('audita o formulário de lançamento e o editor de lançamento', async () => {
     const form = render(<TransactionForm onSubmitAction={vi.fn().mockResolvedValue(undefined)} />);
-    await waitFor(() => expect(screen.getByLabelText('Cliente (opcional)')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Buscar cliente' })).toBeInTheDocument());
     await audit(form.container);
     form.unmount();
 
@@ -219,6 +219,7 @@ describe('RNF06 — auditoria automatizada de acessibilidade', () => {
   it('audita seletor de clientes e fornecedores e fecha o painel por Escape', async () => {
     const user = userEvent.setup();
     const view = render(<CounterpartySelector entryType="INCOME" value={null} onChangeAction={vi.fn()} />);
+    await user.click(screen.getByRole('combobox', { name: 'Buscar cliente' }));
     await waitFor(() => expect(screen.getByRole('option', { name: /Cliente Exemplo/ })).toBeInTheDocument());
     await audit(view.container);
     await user.click(screen.getByRole('button', { name: 'Cadastrar cliente' }));
